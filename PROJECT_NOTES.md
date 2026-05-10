@@ -148,11 +148,40 @@ E:\new-stock-home
 - เอากล่องสรุปด้านบนออกแล้ว
 - เพิ่มปุ่มย่อ/ขยาย sidebar และทำให้ sidebar ย่ออัตโนมัติบนหน้าจอเล็ก
 - เพิ่มสี badge ตามสถานะสินค้า เช่น สินค้าหมดเป็นสีแดง
+- แยก `src/main.jsx` จากไฟล์ใหญ่เป็นไฟล์ย่อยตามหน้าที่แล้ว
+- ปรับ responsive table ให้ตอนย่อหน้าจอซ่อนคอลัมน์รอง และคงคอลัมน์สำคัญไว้
+- Commit ล่าสุดที่ push ขึ้น GitHub แล้ว:
+
+```text
+e497ef4 Refactor product database page checkpoint
+```
+
+โครงสร้าง frontend ล่าสุด:
+
+```text
+src/
+  components/
+    ProductTable.jsx
+    Sidebar.jsx
+    StatusBadge.jsx
+  data/
+    menuItems.js
+    products.js
+  pages/
+    LoginPage.jsx
+    ProductDatabasePage.jsx
+  utils/
+    formatters.js
+    stockStatus.js
+  main.jsx
+  styles.css
+```
 
 ## Next Tasks
 
 - ปรับหน้าฐานข้อมูลสินค้าให้ใช้งานจริงขึ้น เช่น เพิ่ม/แก้ไข/ปิดใช้งานสินค้า
-- แยก `src/main.jsx` ออกเป็นไฟล์ย่อยก่อนเพิ่มหน้าถัดไป
+- ปรับ responsive table ต่อให้สมบูรณ์ขึ้น โดยเฉพาะมุมมองหน้าต่างแคบ/จอเล็ก
+- เพิ่มปุ่ม/flow เพิ่มสินค้า แก้ไขสินค้า และปิดใช้งานสินค้า
 - ทำหน้า รับสินค้าเข้า
 - ทำหน้า เบิกสินค้าออก
 - ทำหน้า ประวัติ และ รายงาน
@@ -164,11 +193,15 @@ E:\new-stock-home
 - ใช้ `PROJECT_NOTES.md` เป็นสมุดบันทึกสถานะโปรเจกต์
 - ถ้ากลับมาเปิดงานครั้งหน้า ให้เริ่มจากอ่าน `PROJECT_NOTES.md`, `README.md`, และดู `git status`
 - ยังใช้ mock data ใน frontend ก่อน เพื่อปรับ flow และหน้าจอให้ชัด ก่อนต่อ database จริง
-- ควรแยกข้อมูลสินค้า mock ออกจาก `main.jsx` เพราะตอนนี้ข้อมูลตัวอย่างกินพื้นที่ไฟล์มากที่สุด
+- แยกข้อมูลสินค้า mock ออกจาก `main.jsx` แล้ว เพื่อให้อนาคตเปลี่ยนไปดึงจาก database/API ได้ง่าย
+- จอเล็กควรเน้นคอลัมน์หลักก่อน ได้แก่ รหัสสินค้า, ชื่อสินค้า, คงเหลือ และสถานะ ส่วนคอลัมน์รองค่อยซ่อนตามพื้นที่
 
 ## Change Log
 
 - 2026-05-10: Clone repo มาที่เครื่องบ้าน `E:\new-stock-home`, ติดตั้ง Git/Node/dependencies และ build ผ่าน
 - 2026-05-10: ปรับหน้าฐานข้อมูลสินค้า เพิ่มสินค้า mock เป็น 24 SKU, เพิ่มสีสถานะ, ย้าย user ไป sidebar, เพิ่ม sidebar collapse, เอากล่องสรุปด้านบนออก
 - 2026-05-10: เพิ่มโครง note สำหรับ Current Status, Next Tasks, Decisions และ Change Log
+- 2026-05-10: แยก `main.jsx` เป็นไฟล์ย่อยใน `components/`, `data/`, `pages/`, และ `utils/`
+- 2026-05-10: ปรับ responsive table ให้ย่อหน้าจอแล้วคอลัมน์หลักยังอ่านได้ดีขึ้น
+- 2026-05-10: Commit และ push checkpoint `e497ef4 Refactor product database page checkpoint` ขึ้น GitHub แล้ว
 
