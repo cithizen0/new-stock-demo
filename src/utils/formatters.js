@@ -5,15 +5,25 @@ export function formatNumber(value, fractionDigits = 0) {
   }).format(value);
 }
 
-export function formatDate(value) {
+export function parseDate(value) {
   if (!value || value === "-") {
-    return "-";
+    return null;
   }
 
   const date = new Date(`${value}T00:00:00`);
 
   if (Number.isNaN(date.getTime())) {
-    return value;
+    return null;
+  }
+
+  return date;
+}
+
+export function formatDate(value) {
+  const date = parseDate(value);
+
+  if (!date) {
+    return value || "-";
   }
 
   const day = String(date.getDate()).padStart(2, "0");

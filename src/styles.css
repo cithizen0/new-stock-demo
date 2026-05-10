@@ -530,6 +530,45 @@ th {
   padding: 9px 14px;
 }
 
+.sort-header {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  display: inline-flex;
+  font-weight: 800;
+  gap: 6px;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.sort-header span {
+  display: inline-grid;
+  gap: 1px;
+}
+
+.sort-header small {
+  color: #7a8797;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.sort-header svg {
+  color: #8a98a8;
+  flex: 0 0 auto;
+}
+
+.sort-header.active {
+  color: #0f766e;
+}
+
+.sort-header.active svg {
+  color: #0f766e;
+}
+
 th:nth-child(1),
 td:nth-child(1) {
   width: 150px;
@@ -611,6 +650,27 @@ td {
 
 .stock.low {
   color: #b45309;
+}
+
+.expiry {
+  display: inline-block;
+  font-weight: 700;
+  min-width: 88px;
+  white-space: nowrap;
+}
+
+.expiry.soon {
+  background: #fef3c7;
+  border-radius: 999px;
+  color: #92400e;
+  padding: 4px 8px;
+}
+
+.expiry.expired {
+  background: #fee2e2;
+  border-radius: 999px;
+  color: #b91c1c;
+  padding: 4px 8px;
 }
 
 .status {

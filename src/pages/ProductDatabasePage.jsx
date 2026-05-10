@@ -2,6 +2,7 @@ import { Check, Plus, Search, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { ProductTable } from "../components/ProductTable";
 import { products } from "../data/products";
+import { parseDate } from "../utils/formatters";
 
 const blankProduct = {
   code: "",
@@ -22,24 +23,60 @@ const blankProduct = {
 
 const statusOptions = ["ขายอยู่", "ใช้งานอยู่", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
 
+function compareText(first, second) {
+  return first.localeCompare(second, "th", { numeric: true, sensitivity: "base" });
+}
+
+function compareExpiry(first, second) {
+  const firstDate = parseDate(first.expiryDate);
+  const secondDate = parseDate(second.expiryDate);
+
+  if (!firstDate && !secondDate) {
+    return 0;
+  }
+
+  if (!firstDate) {
+    return 1;
+  }
+
+  if (!secondDate) {
+    return -1;
+  }
+
+  return firstDate.getTime() - secondDate.getTime();
+}
+
 export function ProductDatabasePage() {
   const [productItems, setProductItems] = useState(products);
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ทั้งหมด");
   const [selectedSupplier, setSelectedSupplier] = useState("ทั้งหมด");
   const [selectedStockFilter, setSelectedStockFilter] = useState("ทั้งหมด");
+  const [selectedStatus, setSelectedStatus] = useState("ทั้งหมด");
+  const [sortConfig, setSortConfig] = useState({ direction: "asc", key: "code" });
   const [editingCode, setEditingCode] = useState(null);
   const [formProduct, setFormProduct] = useState(blankProduct);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const searchRef = useRef(null);
 
   const categories = useMemo(
-    () => ["ทั้งหมด", ...Array.from(new Set(productItems.map((product) => product.category)))],
+    () => [
+      "ทั้งหมด",
+      ...Array.from(new Set(productItems.map((product) => product.category))).sort(compareText),
+    ],
     [productItems]
   );
 
   const suppliers = useMemo(
-    () => ["ทั้งหมด", ...Array.from(new Set(productItems.map((product) => product.supplier)))],
+    () => [
+      "ทั้งหมด",
+      ...Array.from(new Set(productItems.map((product) => product.supplier))).sort(compareText),
+    ],
+    [productItems]
+  );
+
+  const statuses = useMemo(
+    () => ["ทั้งหมด", ...Array.from(new Set(productItems.map((product) => product.status))).sort(compareText)],
     [productItems]
   );
 
@@ -53,6 +90,7 @@ export function ProductDatabasePage() {
         selectedSupplier === "ทั้งหมด" || product.supplier === selectedSupplier;
       const matchesStockFilter =
         selectedStockFilter === "ทั้งหมด" || product.stock < product.reorderPoint;
+      const matchesStatus = selectedStatus === "ทั้งหมด" || product.status === selectedStatus;
       const matchesQuery =
         !cleanQuery ||
         [
@@ -69,9 +107,45 @@ export function ProductDatabasePage() {
           .toLowerCase()
           .includes(cleanQuery);
 
-      return matchesCategory && matchesSupplier && matchesStockFilter && matchesQuery;
+      return matchesCategory && matchesSupplier && matchesStockFilter && matchesStatus && matchesQuery;
     });
-  }, [productItems, query, selectedCategory, selectedStockFilter, selectedSupplier]);
+  }, [productItems, query, selectedCategory, selectedStatus, selectedStockFilter, selectedSupplier]);
+
+  const sortedProducts = useMemo(() => {
+    const sortedItems = [...filteredProducts].sort((first, second) => {
+      let result = 0;
+
+      if (sortConfig.key === "code") {
+        result = compareText(first.code, second.code);
+      }
+
+      if (sortConfig.key === "category") {
+        result = compareText(first.category, second.category);
+      }
+
+      if (sortConfig.key === "supplier") {
+        result = compareText(first.supplier, second.supplier);
+      }
+
+      if (sortConfig.key === "expiryDate") {
+        result = compareExpiry(first, second);
+      }
+
+      return sortConfig.direction === "asc" ? result : -result;
+    });
+
+    return sortedItems;
+  }, [filteredProducts, sortConfig]);
+
+  function handleSort(key) {
+    setSortConfig((current) => {
+      if (current.key !== key) {
+        return { direction: "asc", key };
+      }
+
+      return { direction: current.direction === "asc" ? "desc" : "asc", key };
+    });
+  }
 
   function openCreateForm() {
     setEditingCode(null);
@@ -114,6 +188,7 @@ export function ProductDatabasePage() {
       setSelectedCategory("ทั้งหมด");
       setSelectedSupplier("ทั้งหมด");
       setSelectedStockFilter("ทั้งหมด");
+      setSelectedStatus("ทั้งหมด");
     }
 
     closeForm();
@@ -259,7 +334,8 @@ export function ProductDatabasePage() {
               className={
                 selectedCategory === "ทั้งหมด" &&
                 selectedSupplier === "ทั้งหมด" &&
-                selectedStockFilter === "ทั้งหมด"
+                selectedStockFilter === "ทั้งหมด" &&
+                selectedStatus === "ทั้งหมด"
                   ? "tab active"
                   : "tab"
               }
@@ -267,6 +343,7 @@ export function ProductDatabasePage() {
                 setSelectedCategory("ทั้งหมด");
                 setSelectedSupplier("ทั้งหมด");
                 setSelectedStockFilter("ทั้งหมด");
+                setSelectedStatus("ทั้งหมด");
               }}
             >
               ทั้งหมด
@@ -302,12 +379,25 @@ export function ProductDatabasePage() {
               <option value="ต่ำกว่าจุดเตือน">ต่ำกว่าจุดเตือน</option>
             </select>
           </label>
+
+          <label className="filter-select">
+            สถานะ
+            <select value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)}>
+              {statuses.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <ProductTable
-          products={filteredProducts}
+          products={sortedProducts}
           onDisableProduct={disableProduct}
           onEditProduct={openEditForm}
+          onSort={handleSort}
+          sortConfig={sortConfig}
         />
       </section>
     </main>

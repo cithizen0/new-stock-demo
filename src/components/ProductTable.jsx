@@ -1,22 +1,73 @@
-import { AlertTriangle, Ban, Pencil, Search } from "lucide-react";
-import { formatDate, formatNumber } from "../utils/formatters";
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Ban, Pencil, Search } from "lucide-react";
+import { formatDate, formatNumber, parseDate } from "../utils/formatters";
 import { StatusBadge } from "./StatusBadge";
 
-export function ProductTable({ products, onDisableProduct, onEditProduct }) {
+const expirySoonDays = 30;
+
+function getExpiryTone(expiryDate) {
+  const date = parseDate(expiryDate);
+
+  if (!date) {
+    return "";
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diffDays = Math.ceil((date.getTime() - today.getTime()) / 86400000);
+
+  if (diffDays < 0) {
+    return "expired";
+  }
+
+  if (diffDays <= expirySoonDays) {
+    return "soon";
+  }
+
+  return "";
+}
+
+function SortIcon({ isActive, direction }) {
+  if (!isActive) {
+    return <ArrowUpDown size={14} />;
+  }
+
+  return direction === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} />;
+}
+
+export function ProductTable({ onDisableProduct, onEditProduct, onSort, products, sortConfig }) {
+  function renderSortHeader(key, label, helperText) {
+    const isActive = sortConfig.key === key;
+
+    return (
+      <button
+        aria-label={`เรียงลำดับตาม${label}`}
+        className={isActive ? "sort-header active" : "sort-header"}
+        onClick={() => onSort(key)}
+        type="button"
+      >
+        <span>
+          {label}
+          {helperText && <small>{helperText}</small>}
+        </span>
+        <SortIcon direction={sortConfig.direction} isActive={isActive} />
+      </button>
+    );
+  }
+
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>รหัส / Barcode</th>
+            <th>{renderSortHeader("code", "รหัส / Barcode", "เรียงตามรหัส")}</th>
             <th>สินค้า</th>
-            <th>หมวดหมู่</th>
+            <th>{renderSortHeader("category", "หมวดหมู่")}</th>
             <th>คงเหลือ</th>
             <th>จุดเตือน</th>
-            <th>Supplier</th>
+            <th>{renderSortHeader("supplier", "Supplier")}</th>
             <th>ต้นทุน</th>
             <th>ราคาขาย</th>
-            <th>หมดอายุ</th>
+            <th>{renderSortHeader("expiryDate", "หมดอายุ")}</th>
             <th>จัดเก็บ</th>
             <th>สถานะ</th>
             <th>จัดการ</th>
@@ -25,6 +76,7 @@ export function ProductTable({ products, onDisableProduct, onEditProduct }) {
         <tbody>
           {products.map((product) => {
             const isLowStock = product.stock <= product.reorderPoint;
+            const expiryTone = getExpiryTone(product.expiryDate);
             return (
               <tr key={product.code}>
                 <td>
@@ -48,7 +100,11 @@ export function ProductTable({ products, onDisableProduct, onEditProduct }) {
                 <td>{product.supplier}</td>
                 <td>{formatNumber(product.cost, 2)}</td>
                 <td>{formatNumber(product.price)}</td>
-                <td>{formatDate(product.expiryDate)}</td>
+                <td>
+                  <span className={expiryTone ? `expiry ${expiryTone}` : "expiry"}>
+                    {formatDate(product.expiryDate)}
+                  </span>
+                </td>
                 <td>{product.location}</td>
                 <td>
                   <StatusBadge product={product} />
