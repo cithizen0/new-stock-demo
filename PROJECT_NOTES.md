@@ -150,10 +150,11 @@ E:\new-stock-home
 - เพิ่มสี badge ตามสถานะสินค้า เช่น สินค้าหมดเป็นสีแดง
 - แยก `src/main.jsx` จากไฟล์ใหญ่เป็นไฟล์ย่อยตามหน้าที่แล้ว
 - ปรับ responsive table ให้ตอนย่อหน้าจอซ่อนคอลัมน์รอง และคงคอลัมน์สำคัญไว้
+- เพิ่ม `AGENTS.md` เพื่อบันทึก workflow ประจำ repo เช่น อ่าน note ก่อนเริ่มงาน, update note หลังทำงาน, commit/push ตามคำสั่ง
 - Commit ล่าสุดที่ push ขึ้น GitHub แล้ว:
 
 ```text
-e497ef4 Refactor product database page checkpoint
+6ed00e6 Update project notes after checkpoint
 ```
 
 โครงสร้าง frontend ล่าสุด:
@@ -191,6 +192,7 @@ src/
 
 - ใช้ Git commit + push เป็นระบบ checkpoint และ backup หลัก
 - ใช้ `PROJECT_NOTES.md` เป็นสมุดบันทึกสถานะโปรเจกต์
+- ใช้ `AGENTS.md` เป็นกติกาการทำงานของ agent ใน repo นี้
 - ถ้ากลับมาเปิดงานครั้งหน้า ให้เริ่มจากอ่าน `PROJECT_NOTES.md`, `README.md`, และดู `git status`
 - ยังใช้ mock data ใน frontend ก่อน เพื่อปรับ flow และหน้าจอให้ชัด ก่อนต่อ database จริง
 - แยกข้อมูลสินค้า mock ออกจาก `main.jsx` แล้ว เพื่อให้อนาคตเปลี่ยนไปดึงจาก database/API ได้ง่าย
@@ -204,4 +206,5 @@ src/
 - 2026-05-10: แยก `main.jsx` เป็นไฟล์ย่อยใน `components/`, `data/`, `pages/`, และ `utils/`
 - 2026-05-10: ปรับ responsive table ให้ย่อหน้าจอแล้วคอลัมน์หลักยังอ่านได้ดีขึ้น
 - 2026-05-10: Commit และ push checkpoint `e497ef4 Refactor product database page checkpoint` ขึ้น GitHub แล้ว
+- 2026-05-10: เพิ่ม `AGENTS.md` เพื่อกำหนด workflow เรื่อง note, commit, push และการเริ่มงานครั้งถัดไป
 
