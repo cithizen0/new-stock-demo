@@ -1,8 +1,8 @@
-import { AlertTriangle, Search } from "lucide-react";
-import { formatCurrency } from "../utils/formatters";
+import { AlertTriangle, Ban, Pencil, Search } from "lucide-react";
+import { formatDate, formatNumber } from "../utils/formatters";
 import { StatusBadge } from "./StatusBadge";
 
-export function ProductTable({ products }) {
+export function ProductTable({ products, onDisableProduct, onEditProduct }) {
   return (
     <div className="table-wrap">
       <table>
@@ -19,6 +19,7 @@ export function ProductTable({ products }) {
             <th>หมดอายุ</th>
             <th>จัดเก็บ</th>
             <th>สถานะ</th>
+            <th>จัดการ</th>
           </tr>
         </thead>
         <tbody>
@@ -45,12 +46,33 @@ export function ProductTable({ products }) {
                   {product.reorderPoint} {product.unit}
                 </td>
                 <td>{product.supplier}</td>
-                <td>{formatCurrency(product.cost)}</td>
-                <td>{formatCurrency(product.price)}</td>
-                <td>{product.expiryDate}</td>
+                <td>{formatNumber(product.cost, 2)}</td>
+                <td>{formatNumber(product.price)}</td>
+                <td>{formatDate(product.expiryDate)}</td>
                 <td>{product.location}</td>
                 <td>
                   <StatusBadge product={product} />
+                </td>
+                <td>
+                  <div className="row-actions">
+                    <button
+                      aria-label={`แก้ไข ${product.name}`}
+                      className="icon-action"
+                      onClick={() => onEditProduct(product)}
+                      title="แก้ไข"
+                    >
+                      <Pencil size={16} />
+                    </button>
+                    <button
+                      aria-label={`ปิดใช้งาน ${product.name}`}
+                      className="icon-action danger"
+                      disabled={product.status === "เลิกขาย"}
+                      onClick={() => onDisableProduct(product.code)}
+                      title="ปิดใช้งาน"
+                    >
+                      <Ban size={16} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             );
