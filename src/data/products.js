@@ -189,7 +189,7 @@ export const products = [
     price: 3,
     expiryDate: "-",
     location: "C2-01",
-    status: "ใช้งานอยู่",
+    status: "Pre Order",
   },
   {
     code: "P-10013",
@@ -205,7 +205,7 @@ export const products = [
     price: 7,
     expiryDate: "-",
     location: "C2-03",
-    status: "ใช้งานอยู่",
+    status: "Pre Order",
   },
   {
     code: "P-10014",
@@ -333,7 +333,7 @@ export const products = [
     price: 18,
     expiryDate: "-",
     location: "D1-01",
-    status: "ใช้งานอยู่",
+    status: "Pre Order",
   },
   {
     code: "P-10022",
@@ -349,7 +349,7 @@ export const products = [
     price: 145,
     expiryDate: "2027-04-20",
     location: "D1-04",
-    status: "ใช้งานอยู่",
+    status: "Pre Order",
   },
   {
     code: "P-10023",

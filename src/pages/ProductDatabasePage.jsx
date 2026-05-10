@@ -21,7 +21,9 @@ const blankProduct = {
   status: "ขายอยู่",
 };
 
-const statusOptions = ["ขายอยู่", "ใช้งานอยู่", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
+const defaultStatusFilter = "ทั้งหมดไม่รวมเลิกขาย";
+const statusOptions = ["ขายอยู่", "Pre Order", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
+const statusFilterOptions = [defaultStatusFilter, "ทั้งหมด", ...statusOptions];
 
 function compareText(first, second) {
   return first.localeCompare(second, "th", { numeric: true, sensitivity: "base" });
@@ -52,7 +54,7 @@ export function ProductDatabasePage() {
   const [selectedCategory, setSelectedCategory] = useState("ทั้งหมด");
   const [selectedSupplier, setSelectedSupplier] = useState("ทั้งหมด");
   const [selectedStockFilter, setSelectedStockFilter] = useState("ทั้งหมด");
-  const [selectedStatus, setSelectedStatus] = useState("ทั้งหมด");
+  const [selectedStatus, setSelectedStatus] = useState(defaultStatusFilter);
   const [sortConfig, setSortConfig] = useState({ direction: "asc", key: "code" });
   const [editingCode, setEditingCode] = useState(null);
   const [formProduct, setFormProduct] = useState(blankProduct);
@@ -75,11 +77,6 @@ export function ProductDatabasePage() {
     [productItems]
   );
 
-  const statuses = useMemo(
-    () => ["ทั้งหมด", ...Array.from(new Set(productItems.map((product) => product.status))).sort(compareText)],
-    [productItems]
-  );
-
   const filteredProducts = useMemo(() => {
     const cleanQuery = query.trim().toLowerCase();
 
@@ -90,7 +87,10 @@ export function ProductDatabasePage() {
         selectedSupplier === "ทั้งหมด" || product.supplier === selectedSupplier;
       const matchesStockFilter =
         selectedStockFilter === "ทั้งหมด" || product.stock < product.reorderPoint;
-      const matchesStatus = selectedStatus === "ทั้งหมด" || product.status === selectedStatus;
+      const matchesStatus =
+        selectedStatus === "ทั้งหมด" ||
+        (selectedStatus === defaultStatusFilter && product.status !== "เลิกขาย") ||
+        product.status === selectedStatus;
       const matchesQuery =
         !cleanQuery ||
         [
@@ -188,7 +188,7 @@ export function ProductDatabasePage() {
       setSelectedCategory("ทั้งหมด");
       setSelectedSupplier("ทั้งหมด");
       setSelectedStockFilter("ทั้งหมด");
-      setSelectedStatus("ทั้งหมด");
+      setSelectedStatus(defaultStatusFilter);
     }
 
     closeForm();
@@ -204,17 +204,12 @@ export function ProductDatabasePage() {
 
   return (
     <main className="workspace">
-      <header className="topbar">
-        <div>
-          <h1>ฐานข้อมูลสินค้า</h1>
-        </div>
-      </header>
-
       <section className="panel">
         <div className="panel-head">
-          <div>
-            <h2>รายการสินค้า</h2>
-            <p>ค้นหาได้จากชื่อสินค้า รหัสสินค้า barcode หมวดหมู่ supplier หรือตำแหน่งจัดเก็บ</p>
+          <div className="panel-title">
+            <h1>
+              ฐานข้อมูลสินค้า <span>รายการสินค้า</span>
+            </h1>
           </div>
           <div className="panel-actions">
             <button className="secondary-action" onClick={() => searchRef.current?.focus()}>
@@ -335,7 +330,7 @@ export function ProductDatabasePage() {
                 selectedCategory === "ทั้งหมด" &&
                 selectedSupplier === "ทั้งหมด" &&
                 selectedStockFilter === "ทั้งหมด" &&
-                selectedStatus === "ทั้งหมด"
+                selectedStatus === defaultStatusFilter
                   ? "tab active"
                   : "tab"
               }
@@ -343,7 +338,7 @@ export function ProductDatabasePage() {
                 setSelectedCategory("ทั้งหมด");
                 setSelectedSupplier("ทั้งหมด");
                 setSelectedStockFilter("ทั้งหมด");
-                setSelectedStatus("ทั้งหมด");
+                setSelectedStatus(defaultStatusFilter);
               }}
             >
               ทั้งหมด
@@ -383,7 +378,7 @@ export function ProductDatabasePage() {
           <label className="filter-select">
             สถานะ
             <select value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)}>
-              {statuses.map((status) => (
+              {statusFilterOptions.map((status) => (
                 <option key={status} value={status}>
                   {status}
                 </option>

@@ -15,7 +15,7 @@ export function getStatusTone(product) {
     return "accent";
   }
 
-  if (product.status === "ใช้งานอยู่") {
+  if (product.status === "Pre Order") {
     return "utility";
   }
 

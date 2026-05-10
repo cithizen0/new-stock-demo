@@ -59,7 +59,7 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
       <table>
         <thead>
           <tr>
-            <th>{renderSortHeader("code", "รหัส / Barcode", "เรียงตามรหัส")}</th>
+            <th>{renderSortHeader("code", "รหัส / Barcode")}</th>
             <th>สินค้า</th>
             <th>{renderSortHeader("category", "หมวดหมู่")}</th>
             <th>คงเหลือ</th>

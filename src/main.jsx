@@ -7,7 +7,7 @@ import "./styles.css";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
 
   if (!isLoggedIn) {
     return <LoginPage onLogin={() => setIsLoggedIn(true)} />;

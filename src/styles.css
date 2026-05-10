@@ -310,7 +310,7 @@ td span {
 
 .workspace {
   min-width: 0;
-  padding: 12px clamp(14px, 1.7vw, 22px) clamp(14px, 1.7vw, 22px);
+  padding: 10px clamp(14px, 1.7vw, 22px) clamp(14px, 1.7vw, 22px);
 }
 
 .topbar {
@@ -349,30 +349,61 @@ td span {
 
 .panel-head {
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   justify-content: space-between;
-  padding: 12px clamp(14px, 1.7vw, 18px);
+  padding: 9px clamp(14px, 1.7vw, 18px);
 }
 
 .panel-head > div {
   min-width: min(100%, 420px);
 }
 
+.panel-title h1 {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 1.08rem;
+  gap: 8px;
+  line-height: 1.15;
+  margin-bottom: 0;
+}
+
+.panel-title h1 span {
+  color: #526173;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
 .panel-head h2 {
-  font-size: 1.05rem;
-  margin-bottom: 4px;
+  color: #526173;
+  font-size: 0.88rem;
+  line-height: 1.2;
+  margin-bottom: 2px;
 }
 
 .panel-head p {
   color: #667789;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
+  line-height: 1.25;
   margin-bottom: 0;
 }
 
 .panel-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 7px;
+}
+
+.panel-actions .primary-action,
+.panel-actions .secondary-action {
+  font-size: 0.86rem;
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+.panel-actions svg {
+  height: 16px;
+  width: 16px;
 }
 
 .product-form {
@@ -505,7 +536,8 @@ td span {
 }
 
 .table-wrap {
-  overflow-x: auto;
+  max-height: calc(100vh - 152px);
+  overflow: auto;
   width: 100%;
 }
 
@@ -527,7 +559,7 @@ td {
 }
 
 th {
-  padding: 9px 14px;
+  padding: 6px 14px;
 }
 
 .sort-header {
@@ -539,7 +571,7 @@ th {
   font-weight: 800;
   gap: 6px;
   justify-content: space-between;
-  min-height: 24px;
+  min-height: 20px;
   padding: 0;
   text-align: left;
   width: 100%;
@@ -630,6 +662,9 @@ th {
   background: #f7f9fb;
   color: #526173;
   font-size: 0.82rem;
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
 td {
@@ -787,6 +822,10 @@ td {
     min-width: 600px;
   }
 
+  .table-wrap {
+    max-height: calc(100vh - 206px);
+  }
+
   .sidebar {
     align-items: center;
     padding-left: 10px;
@@ -872,6 +911,10 @@ td {
 
   table {
     min-width: 500px;
+  }
+
+  .table-wrap {
+    max-height: calc(100vh - 232px);
   }
 
   th:nth-child(1),
