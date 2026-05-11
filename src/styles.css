@@ -631,7 +631,7 @@ td span {
 
 table {
   border-collapse: collapse;
-  min-width: 980px;
+  min-width: 1260px;
   table-layout: fixed;
   width: 100%;
 }
@@ -716,11 +716,15 @@ td:nth-child(5) {
 
 th:nth-child(6),
 td:nth-child(6) {
-  width: 220px;
+  width: 90px;
 }
 
 th:nth-child(7),
-td:nth-child(7),
+td:nth-child(7) {
+  overflow-wrap: normal;
+  width: 190px;
+}
+
 th:nth-child(8),
 td:nth-child(8) {
   width: 82px;
@@ -728,21 +732,26 @@ td:nth-child(8) {
 
 th:nth-child(9),
 td:nth-child(9) {
-  width: 118px;
+  width: 82px;
 }
 
 th:nth-child(10),
 td:nth-child(10) {
-  width: 90px;
+  width: 118px;
 }
 
 th:nth-child(11),
 td:nth-child(11) {
-  width: 112px;
+  width: 90px;
 }
 
 th:nth-child(12),
 td:nth-child(12) {
+  width: 112px;
+}
+
+th:nth-child(13),
+td:nth-child(13) {
   width: 92px;
 }
 

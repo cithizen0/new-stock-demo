@@ -333,3 +333,56 @@ src/
 - เพิ่มการสร้าง/แก้ไข/ลบกลุ่มติดตาม
 - ภายหลังเมื่อมี database จริง ควรแยกตารางกลุ่ม เช่น `watch_groups` และ `watch_group_items`
 
+
+## Session Update 2026-05-11 Product Type And Tags
+
+### Current status
+
+- เปลี่ยนโครงสร้างสินค้าให้ใช้ `category + productType + tags` แทนการแยก `brand`
+- เปลี่ยน master data เดิมของแบรนด์เป็น `ประเภทสินค้า` ในหน้า Product Database
+- ฟอร์มเพิ่ม/แก้ไขสินค้าใช้ dropdown `ประเภทสินค้า` และเพิ่มช่อง `แท็ก / คำค้น`
+- ตารางสินค้าแสดง `หมวดหมู่`, `ประเภทสินค้า` และแสดงแท็กสั้น ๆ ใต้ชื่อสินค้า
+- เพิ่ม filter `ประเภทสินค้า` ใน toolbar และให้ช่องค้นหาค้นจาก `productType` กับ `tags` ได้
+- หน้า Stock Monitor แสดง `productType` แทน `brand`
+- `npm run build` ผ่าน
+
+### Next tasks
+
+- ทดลองใช้งานจริงกับชุดสินค้าช่องปาก/รีเทนเนอร์ แล้วปรับชื่อ `category`, `productType`, และ `tags` ให้เข้ากับธุรกิจจริง
+- เพิ่ม validation รหัสสินค้า/barcode ซ้ำในฟอร์มสินค้า
+- เพิ่ม confirmation ก่อนปิดใช้งานสินค้า
+
+### Decisions
+
+- ยังไม่แยก `brand` เป็นช่องเฉพาะในรอบนี้ เพราะสามารถใส่ชื่อแบรนด์ไว้ใน `name` ได้ก่อน
+- ใช้ `category` เป็นหมวดหลัก, `productType` เป็นประเภทสินค้า, และ `tags` เป็นคำค้นเสริมหลายคำ
+- ภายหลังเมื่อมี database จริง ควรแยก master data สำหรับ `categories`, `product_types`, `suppliers` และเก็บ `tags` เป็นรายการคำค้นของสินค้า
+
+## Session Update 2026-05-11 Product Tag Display Tuning
+
+### Current status
+
+- ปรับ tag ใต้ชื่อสินค้าให้ไม่ซ้ำกับ `category` หรือ `productType` ใน mock data
+- เปลี่ยนหัวคอลัมน์สินค้าเป็น `สินค้า / Tag` เพื่อบอกว่าบรรทัดล่างคือ tag
+- ปรับความกว้างคอลัมน์ Supplier ให้เหมาะกับจำนวนคอลัมน์ปัจจุบันและลดการแตกคำแคบเกินไป
+- `npm run build` ผ่าน และตรวจใน browser แล้วไม่มี console error
+
+### Next tasks
+
+- เมื่อเปลี่ยนเป็นสินค้าจริง ควรใส่ tag เป็นคำค้นเสริมเท่านั้น เช่น `จัดฟัน`, `sensitive`, `เด็ก`, `ใช้ประจำ`
+
+## Session Update 2026-05-11 Tag Input Comma Fix
+
+### Current status
+
+- แก้ช่อง `แท็ก / คำค้น` ให้เก็บข้อความดิบระหว่างพิมพ์ใน `tagsText`
+- ตอนกด `บันทึกสินค้า` ค่อย split comma เป็น `tags` array เพื่อให้พิมพ์ comma ท้ายคำได้ตามปกติ
+- ตรวจ browser แล้วพิมพ์ `abc, def` ทีละตัวได้ และหลังบันทึก tag แสดงถูกต้อง
+- `npm run build` ผ่าน
+
+## Future Note - Persist Product Edits And Tags
+
+- เมื่อพัฒนาไปถึงขั้นเชื่อม database จริง ต้องทำให้การแก้ไขสินค้าและ `tags` ถูกบันทึกถาวร ไม่ใช่เก็บเฉพาะ React state ใน browser session
+- ช่อง `แท็ก / คำค้น` ควรรองรับการพิมพ์ comma ตามปกติ โดยเก็บข้อความดิบระหว่างพิมพ์ และค่อย split เป็น tag list ตอนบันทึก
+- หลังบันทึกลง database แล้ว tag ที่เพิ่ม เช่น `ธัญพืช, กล่อง` ต้องยังอยู่หลัง refresh หน้า เปิด browser ใหม่ หรือใช้งานจากเครื่องอื่นใน LAN
+- ควรออกแบบ schema ให้รองรับ tags แบบค้นหาได้ เช่น เก็บเป็น JSON array ในตารางสินค้า หรือแยกตาราง `product_tags` ถ้าต้องการ filter/report จาก tag จริงจัง

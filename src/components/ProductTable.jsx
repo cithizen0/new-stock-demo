@@ -60,8 +60,9 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
         <thead>
           <tr>
             <th>{renderSortHeader("code", "รหัส / Barcode")}</th>
-            <th>สินค้า</th>
+            <th>สินค้า / Tag</th>
             <th>{renderSortHeader("category", "หมวดหมู่")}</th>
+            <th>{renderSortHeader("productType", "ประเภทสินค้า")}</th>
             <th>คงเหลือ</th>
             <th>จุดเตือน</th>
             <th>{renderSortHeader("supplier", "Supplier")}</th>
@@ -85,9 +86,10 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                 </td>
                 <td>
                   <strong>{product.name}</strong>
-                  <span className="muted">{product.brand}</span>
+                  {product.tags?.length > 0 && <span className="muted">{product.tags.join(", ")}</span>}
                 </td>
                 <td>{product.category}</td>
+                <td>{product.productType}</td>
                 <td>
                   <span className={isLowStock ? "stock low" : "stock"}>
                     {isLowStock && <AlertTriangle size={15} />}

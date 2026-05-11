@@ -178,7 +178,7 @@ export function StockMonitorPage() {
                     </div>
                     <div className="monitor-meta">
                       <span>{product.category}</span>
-                      <span>{product.brand}</span>
+                      <span>{product.productType}</span>
                     </div>
                     <div className="monitor-stock">
                       <strong className={isStockWarning ? "low" : ""}>

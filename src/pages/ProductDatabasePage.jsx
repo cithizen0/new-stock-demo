@@ -8,7 +8,9 @@ const blankProduct = {
   code: "",
   barcode: "",
   category: "",
-  brand: "",
+  productType: "",
+  tags: [],
+  tagsText: "",
   name: "",
   stock: 0,
   unit: "",
@@ -25,9 +27,9 @@ const defaultStatusFilter = "ทั้งหมดไม่รวมเลิก
 const statusOptions = ["ขายอยู่", "Pre Order", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
 const statusFilterOptions = [defaultStatusFilter, "ทั้งหมด", ...statusOptions];
 const masterTypes = {
-  brand: {
-    label: "แบรนด์",
-    field: "brand",
+  productType: {
+    label: "ประเภทสินค้า",
+    field: "productType",
   },
   category: {
     label: "หมวดหมู่",
@@ -125,10 +127,11 @@ function findSimilarMasterNames(name, items) {
 export function ProductDatabasePage() {
   const [productItems, setProductItems] = useState(products);
   const [categoryItems, setCategoryItems] = useState(() => createMasterItems(products, "category"));
-  const [brandItems, setBrandItems] = useState(() => createMasterItems(products, "brand"));
+  const [productTypeItems, setProductTypeItems] = useState(() => createMasterItems(products, "productType"));
   const [supplierItems, setSupplierItems] = useState(() => createMasterItems(products, "supplier"));
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ทั้งหมด");
+  const [selectedProductType, setSelectedProductType] = useState("ทั้งหมด");
   const [selectedSupplier, setSelectedSupplier] = useState("ทั้งหมด");
   const [selectedStockFilter, setSelectedStockFilter] = useState("ทั้งหมด");
   const [selectedStatus, setSelectedStatus] = useState(defaultStatusFilter);
@@ -144,9 +147,9 @@ export function ProductDatabasePage() {
     [categoryItems]
   );
 
-  const activeBrands = useMemo(
-    () => brandItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
-    [brandItems]
+  const activeProductTypes = useMemo(
+    () => productTypeItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
+    [productTypeItems]
   );
 
   const activeSuppliers = useMemo(
@@ -156,6 +159,8 @@ export function ProductDatabasePage() {
 
   const categories = useMemo(() => ["ทั้งหมด", ...categoryItems.map((item) => item.name)], [categoryItems]);
 
+  const productTypes = useMemo(() => ["ทั้งหมด", ...productTypeItems.map((item) => item.name)], [productTypeItems]);
+
   const suppliers = useMemo(() => ["ทั้งหมด", ...supplierItems.map((item) => item.name)], [supplierItems]);
 
   const filteredProducts = useMemo(() => {
@@ -164,6 +169,8 @@ export function ProductDatabasePage() {
     return productItems.filter((product) => {
       const matchesCategory =
         selectedCategory === "ทั้งหมด" || product.category === selectedCategory;
+      const matchesProductType =
+        selectedProductType === "ทั้งหมด" || product.productType === selectedProductType;
       const matchesSupplier =
         selectedSupplier === "ทั้งหมด" || product.supplier === selectedSupplier;
       const matchesStockFilter =
@@ -178,19 +185,20 @@ export function ProductDatabasePage() {
           product.code,
           product.barcode,
           product.category,
-          product.brand,
+          product.productType,
           product.name,
           product.supplier,
           product.location,
           product.status,
+          ...(product.tags || []),
         ]
           .join(" ")
           .toLowerCase()
           .includes(cleanQuery);
 
-      return matchesCategory && matchesSupplier && matchesStockFilter && matchesStatus && matchesQuery;
+      return matchesCategory && matchesProductType && matchesSupplier && matchesStockFilter && matchesStatus && matchesQuery;
     });
-  }, [productItems, query, selectedCategory, selectedStatus, selectedStockFilter, selectedSupplier]);
+  }, [productItems, query, selectedCategory, selectedProductType, selectedStatus, selectedStockFilter, selectedSupplier]);
 
   const sortedProducts = useMemo(() => {
     const sortedItems = [...filteredProducts].sort((first, second) => {
@@ -202,6 +210,10 @@ export function ProductDatabasePage() {
 
       if (sortConfig.key === "category") {
         result = compareText(first.category, second.category);
+      }
+
+      if (sortConfig.key === "productType") {
+        result = compareText(first.productType, second.productType);
       }
 
       if (sortConfig.key === "supplier") {
@@ -233,16 +245,20 @@ export function ProductDatabasePage() {
     setFormProduct({
       ...blankProduct,
       code: `P-${String(10001 + productItems.length).padStart(5, "0")}`,
-      brand: activeBrands[0] || "",
+      productType: activeProductTypes[0] || "",
       category: activeCategories[0] || "",
       supplier: activeSuppliers[0] || "",
+      tagsText: "",
     });
     setIsFormOpen(true);
   }
 
   function openEditForm(product) {
     setEditingCode(product.code);
-    setFormProduct(product);
+    setFormProduct({
+      ...product,
+      tagsText: (product.tags || []).join(", "),
+    });
     setIsFormOpen(true);
   }
 
@@ -267,22 +283,38 @@ export function ProductDatabasePage() {
 
   function updateFormValue(field, value) {
     const numberFields = ["stock", "reorderPoint", "cost", "price"];
+    const nextValue = numberFields.includes(field) ? Number(value) : value;
+
     setFormProduct((current) => ({
       ...current,
-      [field]: numberFields.includes(field) ? Number(value) : value,
+      [field]: nextValue,
     }));
+  }
+
+  function prepareProductForSave(product) {
+    const { tagsText, ...productData } = product;
+
+    return {
+      ...productData,
+      tags: tagsText
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+    };
   }
 
   function saveProduct(event) {
     event.preventDefault();
+    const savedProduct = prepareProductForSave(formProduct);
 
     if (editingCode) {
       setProductItems((current) =>
-        current.map((product) => (product.code === editingCode ? formProduct : product))
+        current.map((product) => (product.code === editingCode ? savedProduct : product))
       );
     } else {
-      setProductItems((current) => [formProduct, ...current]);
+      setProductItems((current) => [savedProduct, ...current]);
       setSelectedCategory("ทั้งหมด");
+                setSelectedProductType("ทั้งหมด");
       setSelectedSupplier("ทั้งหมด");
       setSelectedStockFilter("ทั้งหมด");
       setSelectedStatus(defaultStatusFilter);
@@ -330,8 +362,8 @@ export function ProductDatabasePage() {
       return categoryItems;
     }
 
-    if (type === "brand") {
-      return brandItems;
+    if (type === "productType") {
+      return productTypeItems;
     }
 
     return supplierItems;
@@ -343,8 +375,8 @@ export function ProductDatabasePage() {
       return;
     }
 
-    if (type === "brand") {
-      setBrandItems(updateItems);
+    if (type === "productType") {
+      setProductTypeItems(updateItems);
       return;
     }
 
@@ -386,9 +418,9 @@ export function ProductDatabasePage() {
               <Plus size={18} />
               <span>สร้างหมวดหมู่</span>
             </button>
-            <button className="secondary-action" onClick={() => openMasterForm("brand")}>
+            <button className="secondary-action" onClick={() => openMasterForm("productType")}>
               <Plus size={18} />
-              <span>สร้างแบรนด์</span>
+              <span>สร้างประเภทสินค้า</span>
             </button>
             <button className="secondary-action" onClick={() => openMasterForm("supplier")}>
               <Plus size={18} />
@@ -519,11 +551,11 @@ export function ProductDatabasePage() {
                 <input required value={formProduct.name} onChange={(event) => updateFormValue("name", event.target.value)} />
               </label>
               <label>
-                ยี่ห้อ
-                <select required value={formProduct.brand} onChange={(event) => updateFormValue("brand", event.target.value)}>
-                  {Array.from(new Set([...activeBrands, formProduct.brand].filter(Boolean))).sort(compareText).map((brand) => (
-                    <option key={brand} value={brand}>
-                      {brand}
+                ประเภทสินค้า
+                <select required value={formProduct.productType} onChange={(event) => updateFormValue("productType", event.target.value)}>
+                  {Array.from(new Set([...activeProductTypes, formProduct.productType].filter(Boolean))).sort(compareText).map((productType) => (
+                    <option key={productType} value={productType}>
+                      {productType}
                     </option>
                   ))}
                 </select>
@@ -577,6 +609,10 @@ export function ProductDatabasePage() {
                 <input value={formProduct.location} onChange={(event) => updateFormValue("location", event.target.value)} />
               </label>
               <label>
+                แท็ก / คำค้น
+                <input value={formProduct.tagsText} onChange={(event) => updateFormValue("tagsText", event.target.value)} />
+              </label>
+              <label>
                 สถานะ
                 <select value={formProduct.status} onChange={(event) => updateFormValue("status", event.target.value)}>
                   {statusOptions.map((status) => (
@@ -616,6 +652,7 @@ export function ProductDatabasePage() {
             <button
               className={
                 selectedCategory === "ทั้งหมด" &&
+                selectedProductType === "ทั้งหมด" &&
                 selectedSupplier === "ทั้งหมด" &&
                 selectedStockFilter === "ทั้งหมด" &&
                 selectedStatus === defaultStatusFilter
@@ -624,6 +661,7 @@ export function ProductDatabasePage() {
               }
               onClick={() => {
                 setSelectedCategory("ทั้งหมด");
+                setSelectedProductType("ทั้งหมด");
                 setSelectedSupplier("ทั้งหมด");
                 setSelectedStockFilter("ทั้งหมด");
                 setSelectedStatus(defaultStatusFilter);
@@ -639,6 +677,17 @@ export function ProductDatabasePage() {
               {categories.map((category) => (
                 <option key={category} value={category}>
                   {category}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="filter-select">
+            ประเภทสินค้า
+            <select value={selectedProductType} onChange={(event) => setSelectedProductType(event.target.value)}>
+              {productTypes.map((productType) => (
+                <option key={productType} value={productType}>
+                  {productType}
                 </option>
               ))}
             </select>
