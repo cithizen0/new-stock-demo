@@ -650,15 +650,20 @@ table {
 th,
 td {
   border-top: 1px solid #e4ebf1;
-  line-height: 1.35;
+  line-height: 1.18;
   overflow-wrap: anywhere;
-  padding: 10px 14px;
+  padding: 5px 12px;
   text-align: left;
   vertical-align: middle;
 }
 
+th + th,
+td + td {
+  border-left: 1px solid #edf1f5;
+}
+
 th {
-  padding: 6px 14px;
+  padding: 5px 12px;
 }
 
 .sort-header {
@@ -800,7 +805,6 @@ th.sticky-col {
 }
 
 .sticky-product {
-  box-shadow: 1px 0 0 #e4ebf1 inset;
   left: 132px;
 }
 
@@ -816,8 +820,8 @@ th.sticky-col {
 
 .muted {
   color: #718196;
-  font-size: 0.83rem;
-  margin-top: 3px;
+  font-size: 0.78rem;
+  margin-top: 1px;
 }
 
 .stock {
@@ -832,6 +836,7 @@ th.sticky-col {
 
 .expiry {
   display: inline-block;
+  font-size: 0.9rem;
   font-weight: 700;
   min-width: 88px;
   white-space: nowrap;
@@ -841,14 +846,14 @@ th.sticky-col {
   background: #fef3c7;
   border-radius: 999px;
   color: #92400e;
-  padding: 4px 8px;
+  padding: 2px 8px;
 }
 
 .expiry.expired {
   background: #fee2e2;
   border-radius: 999px;
   color: #b91c1c;
-  padding: 4px 8px;
+  padding: 2px 8px;
 }
 
 .status {
@@ -856,9 +861,9 @@ th.sticky-col {
   border-radius: 999px;
   color: #116149;
   display: inline-block;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   font-weight: 800;
-  padding: 5px 9px;
+  padding: 3px 8px;
   white-space: nowrap;
 }
 
@@ -895,9 +900,9 @@ th.sticky-col {
 .action-badge {
   border-radius: 999px;
   display: inline-block;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 900;
-  padding: 5px 9px;
+  padding: 3px 8px;
   white-space: nowrap;
 }
 
@@ -948,9 +953,9 @@ th.sticky-col {
   border-radius: 7px;
   color: #365064;
   display: inline-flex;
-  height: 34px;
+  height: 28px;
   justify-content: center;
-  width: 34px;
+  width: 28px;
 }
 
 .icon-action:hover:not(:disabled) {
