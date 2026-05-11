@@ -33,6 +33,10 @@ const masterTypes = {
     label: "หมวดหมู่",
     field: "category",
   },
+  supplier: {
+    label: "Supplier",
+    field: "supplier",
+  },
 };
 
 function compareText(first, second) {
@@ -122,6 +126,7 @@ export function ProductDatabasePage() {
   const [productItems, setProductItems] = useState(products);
   const [categoryItems, setCategoryItems] = useState(() => createMasterItems(products, "category"));
   const [brandItems, setBrandItems] = useState(() => createMasterItems(products, "brand"));
+  const [supplierItems, setSupplierItems] = useState(() => createMasterItems(products, "supplier"));
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ทั้งหมด");
   const [selectedSupplier, setSelectedSupplier] = useState("ทั้งหมด");
@@ -144,15 +149,14 @@ export function ProductDatabasePage() {
     [brandItems]
   );
 
+  const activeSuppliers = useMemo(
+    () => supplierItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
+    [supplierItems]
+  );
+
   const categories = useMemo(() => ["ทั้งหมด", ...categoryItems.map((item) => item.name)], [categoryItems]);
 
-  const suppliers = useMemo(
-    () => [
-      "ทั้งหมด",
-      ...Array.from(new Set(productItems.map((product) => product.supplier))).sort(compareText),
-    ],
-    [productItems]
-  );
+  const suppliers = useMemo(() => ["ทั้งหมด", ...supplierItems.map((item) => item.name)], [supplierItems]);
 
   const filteredProducts = useMemo(() => {
     const cleanQuery = query.trim().toLowerCase();
@@ -231,6 +235,7 @@ export function ProductDatabasePage() {
       code: `P-${String(10001 + productItems.length).padStart(5, "0")}`,
       brand: activeBrands[0] || "",
       category: activeCategories[0] || "",
+      supplier: activeSuppliers[0] || "",
     });
     setIsFormOpen(true);
   }
@@ -294,7 +299,7 @@ export function ProductDatabasePage() {
     }
 
     const cleanName = masterForm.name.trim().replace(/\s+/g, " ");
-    const targetItems = masterForm.type === "category" ? categoryItems : brandItems;
+    const targetItems = getMasterItems(masterForm.type);
     const exactMatch = targetItems.some(
       (item) => normalizeMasterName(item.name) === normalizeMasterName(cleanName)
     );
@@ -307,11 +312,7 @@ export function ProductDatabasePage() {
     const nextItem = { name: cleanName, status: masterForm.status };
     const updateItems = (items) => [...items, nextItem].sort((first, second) => compareText(first.name, second.name));
 
-    if (masterForm.type === "category") {
-      setCategoryItems(updateItems);
-    } else {
-      setBrandItems(updateItems);
-    }
+    updateMasterItems(masterForm.type, updateItems);
 
     closeMasterForm();
   }
@@ -324,8 +325,39 @@ export function ProductDatabasePage() {
     );
   }
 
-  const masterItems = masterForm?.type === "category" ? categoryItems : brandItems;
+  function getMasterItems(type) {
+    if (type === "category") {
+      return categoryItems;
+    }
+
+    if (type === "brand") {
+      return brandItems;
+    }
+
+    return supplierItems;
+  }
+
+  function updateMasterItems(type, updateItems) {
+    if (type === "category") {
+      setCategoryItems(updateItems);
+      return;
+    }
+
+    if (type === "brand") {
+      setBrandItems(updateItems);
+      return;
+    }
+
+    setSupplierItems(updateItems);
+  }
+
+  const masterItems = masterForm ? getMasterItems(masterForm.type) : [];
   const masterLabel = masterForm ? masterTypes[masterForm.type].label : "";
+  const masterNeedsSpace = masterLabel === "Supplier";
+  const masterTitle = masterNeedsSpace ? `สร้าง ${masterLabel}` : `สร้าง${masterLabel}`;
+  const masterNameLabel = masterNeedsSpace ? `ชื่อ ${masterLabel}` : `ชื่อ${masterLabel}`;
+  const masterListLabel = masterNeedsSpace ? `${masterLabel}ที่มีอยู่` : `${masterLabel}ที่มีอยู่`;
+  const masterSaveLabel = masterNeedsSpace ? `บันทึก ${masterLabel}` : `บันทึก${masterLabel}`;
   const masterCleanName = masterForm ? masterForm.name.trim().replace(/\s+/g, " ") : "";
   const hasMasterDuplicate =
     Boolean(masterCleanName) &&
@@ -358,6 +390,10 @@ export function ProductDatabasePage() {
               <Plus size={18} />
               <span>สร้างแบรนด์</span>
             </button>
+            <button className="secondary-action" onClick={() => openMasterForm("supplier")}>
+              <Plus size={18} />
+              <span>สร้าง Supplier</span>
+            </button>
             <button className="primary-action" onClick={openCreateForm}>
               <Plus size={18} />
               <span>เพิ่มสินค้า</span>
@@ -369,7 +405,7 @@ export function ProductDatabasePage() {
           <form className="master-form" onSubmit={saveMasterItem}>
             <div className="form-head">
               <div>
-                <h3>สร้าง{masterLabel}</h3>
+                <h3>{masterTitle}</h3>
                 <p>ข้อมูลนี้จะถูกใช้เป็นตัวเลือกกลางในฟอร์มสินค้า เพื่อกันชื่อซ้ำและสะกดไม่ตรงกัน</p>
               </div>
               <button aria-label="ปิดฟอร์ม" className="icon-action" type="button" onClick={closeMasterForm}>
@@ -379,7 +415,7 @@ export function ProductDatabasePage() {
 
             <div className="master-grid">
               <label>
-                ชื่อ{masterLabel}
+                {masterNameLabel}
                 <input
                   autoFocus
                   required
@@ -434,7 +470,7 @@ export function ProductDatabasePage() {
             )}
 
             <div className="master-list">
-              <span>{masterLabel}ที่มีอยู่</span>
+              <span>{masterListLabel}</span>
               <div>
                 {masterItems.map((item) => (
                   <small className={item.status === "ใช้งานอยู่" ? "master-chip" : "master-chip inactive"} key={item.name}>
@@ -451,7 +487,7 @@ export function ProductDatabasePage() {
               </button>
               <button className="primary-action" disabled={!canSaveMaster} type="submit">
                 <Check size={18} />
-                <span>บันทึก{masterLabel}</span>
+                <span>{masterSaveLabel}</span>
               </button>
             </div>
           </form>
@@ -516,7 +552,13 @@ export function ProductDatabasePage() {
               </label>
               <label>
                 Supplier
-                <input value={formProduct.supplier} onChange={(event) => updateFormValue("supplier", event.target.value)} />
+                <select value={formProduct.supplier} onChange={(event) => updateFormValue("supplier", event.target.value)}>
+                  {Array.from(new Set([...activeSuppliers, formProduct.supplier].filter(Boolean))).sort(compareText).map((supplier) => (
+                    <option key={supplier} value={supplier}>
+                      {supplier}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 ต้นทุน

@@ -1,7 +1,7 @@
 import { Boxes, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { menuItems } from "../data/menuItems";
 
-export function Sidebar({ isCollapsed, onToggle, onLogout }) {
+export function Sidebar({ activePage, isCollapsed, onSelectPage, onToggle, onLogout }) {
   return (
     <aside className="sidebar" aria-label="เมนูหลัก">
       <div className="sidebar-head">
@@ -27,8 +27,9 @@ export function Sidebar({ isCollapsed, onToggle, onLogout }) {
           const Icon = item.icon;
           return (
             <button
-              className={item.active ? "menu-item active" : "menu-item"}
+              className={item.id === activePage ? "menu-item active" : "menu-item"}
               key={item.label}
+              onClick={() => onSelectPage(item.id)}
               title={item.label}
             >
               <Icon size={18} />

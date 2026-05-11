@@ -901,6 +901,205 @@ td {
   padding: 38px 20px;
 }
 
+.monitor-panel {
+  min-height: calc(100vh - 24px);
+}
+
+.monitor-layout {
+  border-top: 1px solid #e4ebf1;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: calc(100vh - 86px);
+}
+
+.group-panel {
+  background: #f8fbfc;
+  border-right: 1px solid #e4ebf1;
+  display: grid;
+  gap: 12px;
+  grid-template-rows: auto 1fr;
+  padding: 14px;
+}
+
+.group-panel-head {
+  display: grid;
+  gap: 3px;
+}
+
+.group-panel-head strong {
+  color: #243241;
+}
+
+.group-panel-head small {
+  color: #667789;
+  line-height: 1.35;
+}
+
+.group-list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.group-button {
+  background: #ffffff;
+  border: 1px solid #d9e1ea;
+  border-radius: 8px;
+  color: #263241;
+  display: grid;
+  gap: 4px;
+  min-height: 58px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.group-button span {
+  color: #667789;
+  font-size: 0.82rem;
+}
+
+.group-button.active {
+  background: #e8f5ef;
+  border-color: #84c7b5;
+  color: #0f513f;
+}
+
+.monitor-content {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+}
+
+.monitor-head {
+  align-items: end;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
+.monitor-head h2 {
+  font-size: 1.03rem;
+  margin-bottom: 3px;
+}
+
+.monitor-head p {
+  color: #667789;
+  margin-bottom: 0;
+}
+
+.barcode-add-form {
+  flex: 0 1 470px;
+}
+
+.barcode-add-form label {
+  color: #344154;
+  display: grid;
+  font-size: 0.88rem;
+  font-weight: 800;
+  gap: 7px;
+}
+
+.barcode-add-form label > div {
+  display: flex;
+  gap: 8px;
+}
+
+.barcode-add-form input {
+  border: 1px solid #cbd5df;
+  border-radius: 7px;
+  color: #1c2430;
+  flex: 1 1 220px;
+  min-height: 38px;
+  min-width: 0;
+  outline: none;
+  padding: 0 12px;
+}
+
+.barcode-add-form input:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+.barcode-add-form .primary-action {
+  min-height: 38px;
+  padding: 0 13px;
+}
+
+.monitor-message {
+  background: #edf4f4;
+  border-top: 1px solid #d9e1ea;
+  color: #174c4f;
+  font-weight: 800;
+  padding: 9px 16px;
+}
+
+.monitor-list {
+  border-top: 1px solid #e4ebf1;
+  display: grid;
+  max-height: calc(100vh - 196px);
+  overflow: auto;
+}
+
+.monitor-row {
+  align-items: center;
+  border-bottom: 1px solid #edf1f5;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 38px minmax(190px, 1.4fr) minmax(120px, 0.8fr) minmax(110px, 0.7fr) minmax(180px, 1fr) 112px;
+  min-height: 66px;
+  padding: 10px 14px;
+}
+
+.monitor-index {
+  align-items: center;
+  background: #eef3f6;
+  border-radius: 999px;
+  color: #526173;
+  display: inline-flex;
+  font-weight: 900;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}
+
+.monitor-main,
+.monitor-meta,
+.monitor-stock,
+.monitor-supplier {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.monitor-main span,
+.monitor-meta span,
+.monitor-stock span,
+.monitor-supplier span {
+  color: #667789;
+  font-size: 0.82rem;
+}
+
+.monitor-main strong,
+.monitor-supplier strong {
+  overflow-wrap: anywhere;
+}
+
+.monitor-stock strong {
+  color: #116149;
+  font-size: 1.05rem;
+}
+
+.monitor-stock strong.low {
+  color: #b45309;
+}
+
+.monitor-actions {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
 @media (max-width: 940px) {
   .app-shell {
     grid-template-columns: 76px minmax(0, 1fr);
@@ -984,6 +1183,38 @@ td {
     width: 100%;
   }
 
+  .monitor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .group-panel {
+    border-right: 0;
+    border-bottom: 1px solid #e4ebf1;
+  }
+
+  .group-list {
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
+    overflow-x: auto;
+  }
+
+  .monitor-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .barcode-add-form {
+    flex-basis: auto;
+  }
+
+  .monitor-row {
+    grid-template-columns: 34px minmax(180px, 1fr) minmax(105px, 0.6fr) 104px;
+  }
+
+  .monitor-meta,
+  .monitor-supplier {
+    display: none;
+  }
+
   th:nth-child(3),
   td:nth-child(3) {
     display: none;
@@ -1033,5 +1264,27 @@ td {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .group-list {
+    grid-template-columns: 1fr;
+  }
+
+  .barcode-add-form label > div {
+    flex-direction: column;
+  }
+
+  .monitor-row {
+    grid-template-columns: 30px minmax(150px, 1fr) 88px;
+  }
+
+  .monitor-stock {
+    justify-items: end;
+  }
+
+  .monitor-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-left: 42px;
   }
 }
