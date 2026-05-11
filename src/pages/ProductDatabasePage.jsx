@@ -1,4 +1,4 @@
-import { Check, Plus, Search, X } from "lucide-react";
+import { AlertTriangle, Check, Plus, Search, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { ProductTable } from "../components/ProductTable";
 import { products } from "../data/products";
@@ -24,6 +24,16 @@ const blankProduct = {
 const defaultStatusFilter = "ทั้งหมดไม่รวมเลิกขาย";
 const statusOptions = ["ขายอยู่", "Pre Order", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
 const statusFilterOptions = [defaultStatusFilter, "ทั้งหมด", ...statusOptions];
+const masterTypes = {
+  brand: {
+    label: "แบรนด์",
+    field: "brand",
+  },
+  category: {
+    label: "หมวดหมู่",
+    field: "category",
+  },
+};
 
 function compareText(first, second) {
   return first.localeCompare(second, "th", { numeric: true, sensitivity: "base" });
@@ -48,8 +58,70 @@ function compareExpiry(first, second) {
   return firstDate.getTime() - secondDate.getTime();
 }
 
+function createMasterItems(items, field) {
+  return Array.from(new Set(items.map((item) => item[field]).filter(Boolean)))
+    .sort(compareText)
+    .map((name) => ({ name, status: "ใช้งานอยู่" }));
+}
+
+function normalizeMasterName(name) {
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function compactMasterName(name) {
+  return normalizeMasterName(name).replace(/\s/g, "");
+}
+
+function getEditDistance(first, second) {
+  const firstLength = first.length;
+  const secondLength = second.length;
+  const distances = Array.from({ length: firstLength + 1 }, (_, row) =>
+    Array.from({ length: secondLength + 1 }, (_, column) => (row === 0 ? column : column === 0 ? row : 0))
+  );
+
+  for (let row = 1; row <= firstLength; row += 1) {
+    for (let column = 1; column <= secondLength; column += 1) {
+      const cost = first[row - 1] === second[column - 1] ? 0 : 1;
+      distances[row][column] = Math.min(
+        distances[row - 1][column] + 1,
+        distances[row][column - 1] + 1,
+        distances[row - 1][column - 1] + cost
+      );
+    }
+  }
+
+  return distances[firstLength][secondLength];
+}
+
+function findSimilarMasterNames(name, items) {
+  const compactName = compactMasterName(name);
+
+  if (compactName.length < 2) {
+    return [];
+  }
+
+  return items
+    .filter((item) => {
+      const compactItemName = compactMasterName(item.name);
+
+      if (compactItemName === compactName) {
+        return false;
+      }
+
+      if (compactItemName.includes(compactName) || compactName.includes(compactItemName)) {
+        return true;
+      }
+
+      return getEditDistance(compactName, compactItemName) <= 2;
+    })
+    .map((item) => item.name)
+    .slice(0, 3);
+}
+
 export function ProductDatabasePage() {
   const [productItems, setProductItems] = useState(products);
+  const [categoryItems, setCategoryItems] = useState(() => createMasterItems(products, "category"));
+  const [brandItems, setBrandItems] = useState(() => createMasterItems(products, "brand"));
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ทั้งหมด");
   const [selectedSupplier, setSelectedSupplier] = useState("ทั้งหมด");
@@ -59,15 +131,20 @@ export function ProductDatabasePage() {
   const [editingCode, setEditingCode] = useState(null);
   const [formProduct, setFormProduct] = useState(blankProduct);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [masterForm, setMasterForm] = useState(null);
   const searchRef = useRef(null);
 
-  const categories = useMemo(
-    () => [
-      "ทั้งหมด",
-      ...Array.from(new Set(productItems.map((product) => product.category))).sort(compareText),
-    ],
-    [productItems]
+  const activeCategories = useMemo(
+    () => categoryItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
+    [categoryItems]
   );
+
+  const activeBrands = useMemo(
+    () => brandItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
+    [brandItems]
+  );
+
+  const categories = useMemo(() => ["ทั้งหมด", ...categoryItems.map((item) => item.name)], [categoryItems]);
 
   const suppliers = useMemo(
     () => [
@@ -152,6 +229,8 @@ export function ProductDatabasePage() {
     setFormProduct({
       ...blankProduct,
       code: `P-${String(10001 + productItems.length).padStart(5, "0")}`,
+      brand: activeBrands[0] || "",
+      category: activeCategories[0] || "",
     });
     setIsFormOpen(true);
   }
@@ -166,6 +245,19 @@ export function ProductDatabasePage() {
     setIsFormOpen(false);
     setEditingCode(null);
     setFormProduct(blankProduct);
+  }
+
+  function openMasterForm(type) {
+    setMasterForm({
+      allowSimilar: false,
+      name: "",
+      status: "ใช้งานอยู่",
+      type,
+    });
+  }
+
+  function closeMasterForm() {
+    setMasterForm(null);
   }
 
   function updateFormValue(field, value) {
@@ -194,6 +286,36 @@ export function ProductDatabasePage() {
     closeForm();
   }
 
+  function saveMasterItem(event) {
+    event.preventDefault();
+
+    if (!masterForm) {
+      return;
+    }
+
+    const cleanName = masterForm.name.trim().replace(/\s+/g, " ");
+    const targetItems = masterForm.type === "category" ? categoryItems : brandItems;
+    const exactMatch = targetItems.some(
+      (item) => normalizeMasterName(item.name) === normalizeMasterName(cleanName)
+    );
+    const similarNames = findSimilarMasterNames(cleanName, targetItems);
+
+    if (!cleanName || exactMatch || (similarNames.length > 0 && !masterForm.allowSimilar)) {
+      return;
+    }
+
+    const nextItem = { name: cleanName, status: masterForm.status };
+    const updateItems = (items) => [...items, nextItem].sort((first, second) => compareText(first.name, second.name));
+
+    if (masterForm.type === "category") {
+      setCategoryItems(updateItems);
+    } else {
+      setBrandItems(updateItems);
+    }
+
+    closeMasterForm();
+  }
+
   function disableProduct(productCode) {
     setProductItems((current) =>
       current.map((product) =>
@@ -201,6 +323,18 @@ export function ProductDatabasePage() {
       )
     );
   }
+
+  const masterItems = masterForm?.type === "category" ? categoryItems : brandItems;
+  const masterLabel = masterForm ? masterTypes[masterForm.type].label : "";
+  const masterCleanName = masterForm ? masterForm.name.trim().replace(/\s+/g, " ") : "";
+  const hasMasterDuplicate =
+    Boolean(masterCleanName) &&
+    masterItems.some((item) => normalizeMasterName(item.name) === normalizeMasterName(masterCleanName));
+  const similarMasterNames = masterCleanName ? findSimilarMasterNames(masterCleanName, masterItems) : [];
+  const canSaveMaster =
+    Boolean(masterCleanName) &&
+    !hasMasterDuplicate &&
+    (similarMasterNames.length === 0 || masterForm?.allowSimilar);
 
   return (
     <main className="workspace">
@@ -216,12 +350,112 @@ export function ProductDatabasePage() {
               <Search size={18} />
               <span>สแกน / ค้นหา</span>
             </button>
+            <button className="secondary-action" onClick={() => openMasterForm("category")}>
+              <Plus size={18} />
+              <span>สร้างหมวดหมู่</span>
+            </button>
+            <button className="secondary-action" onClick={() => openMasterForm("brand")}>
+              <Plus size={18} />
+              <span>สร้างแบรนด์</span>
+            </button>
             <button className="primary-action" onClick={openCreateForm}>
               <Plus size={18} />
               <span>เพิ่มสินค้า</span>
             </button>
           </div>
         </div>
+
+        {masterForm && (
+          <form className="master-form" onSubmit={saveMasterItem}>
+            <div className="form-head">
+              <div>
+                <h3>สร้าง{masterLabel}</h3>
+                <p>ข้อมูลนี้จะถูกใช้เป็นตัวเลือกกลางในฟอร์มสินค้า เพื่อกันชื่อซ้ำและสะกดไม่ตรงกัน</p>
+              </div>
+              <button aria-label="ปิดฟอร์ม" className="icon-action" type="button" onClick={closeMasterForm}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="master-grid">
+              <label>
+                ชื่อ{masterLabel}
+                <input
+                  autoFocus
+                  required
+                  value={masterForm.name}
+                  onChange={(event) =>
+                    setMasterForm((current) => ({
+                      ...current,
+                      allowSimilar: false,
+                      name: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+              <label>
+                สถานะ
+                <select
+                  value={masterForm.status}
+                  onChange={(event) =>
+                    setMasterForm((current) => ({ ...current, status: event.target.value }))
+                  }
+                >
+                  <option value="ใช้งานอยู่">ใช้งานอยู่</option>
+                  <option value="ไม่ใช้งานแล้ว">ไม่ใช้งานแล้ว</option>
+                </select>
+              </label>
+            </div>
+
+            {hasMasterDuplicate && (
+              <div className="form-alert danger">
+                <AlertTriangle size={17} />
+                <span>มี{masterLabel}ชื่อนี้อยู่แล้ว กรุณาเลือกจากรายการเดิม</span>
+              </div>
+            )}
+
+            {!hasMasterDuplicate && similarMasterNames.length > 0 && (
+              <div className="form-alert warning">
+                <AlertTriangle size={17} />
+                <div>
+                  <strong>พบชื่อที่คล้ายกัน: {similarMasterNames.join(", ")}</strong>
+                  <label className="inline-check">
+                    <input
+                      checked={masterForm.allowSimilar}
+                      type="checkbox"
+                      onChange={(event) =>
+                        setMasterForm((current) => ({ ...current, allowSimilar: event.target.checked }))
+                      }
+                    />
+                    ยืนยันว่าต้องการสร้างชื่อใหม่นี้จริง
+                  </label>
+                </div>
+              </div>
+            )}
+
+            <div className="master-list">
+              <span>{masterLabel}ที่มีอยู่</span>
+              <div>
+                {masterItems.map((item) => (
+                  <small className={item.status === "ใช้งานอยู่" ? "master-chip" : "master-chip inactive"} key={item.name}>
+                    {item.name}
+                  </small>
+                ))}
+              </div>
+            </div>
+
+            <div className="form-actions">
+              <button className="secondary-action" type="button" onClick={closeMasterForm}>
+                <X size={18} />
+                <span>ยกเลิก</span>
+              </button>
+              <button className="primary-action" disabled={!canSaveMaster} type="submit">
+                <Check size={18} />
+                <span>บันทึก{masterLabel}</span>
+              </button>
+            </div>
+          </form>
+        )}
 
         {isFormOpen && (
           <form className="product-form" onSubmit={saveProduct}>
@@ -250,11 +484,23 @@ export function ProductDatabasePage() {
               </label>
               <label>
                 ยี่ห้อ
-                <input value={formProduct.brand} onChange={(event) => updateFormValue("brand", event.target.value)} />
+                <select required value={formProduct.brand} onChange={(event) => updateFormValue("brand", event.target.value)}>
+                  {Array.from(new Set([...activeBrands, formProduct.brand].filter(Boolean))).sort(compareText).map((brand) => (
+                    <option key={brand} value={brand}>
+                      {brand}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 หมวดหมู่
-                <input required value={formProduct.category} onChange={(event) => updateFormValue("category", event.target.value)} />
+                <select required value={formProduct.category} onChange={(event) => updateFormValue("category", event.target.value)}>
+                  {Array.from(new Set([...activeCategories, formProduct.category].filter(Boolean))).sort(compareText).map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 หน่วยนับ
