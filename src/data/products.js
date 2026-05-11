@@ -15,6 +15,7 @@ export const products = [
     expiryDate: "2026-10-12",
     location: "A1-01",
     status: "ขายอยู่",
+    stockAction: "ตั้งสตอค",
   },
   {
     code: "P-10002",
@@ -49,6 +50,7 @@ export const products = [
     expiryDate: "-",
     location: "C1-02",
     status: "ของแถม",
+    stockAction: "ปิดสตอค",
   },
   {
     code: "P-10004",
@@ -66,6 +68,7 @@ export const products = [
     expiryDate: "2026-06-18",
     location: "A3-05",
     status: "ขายอยู่",
+    stockAction: "ตั้งสตอค sale",
   },
   {
     code: "P-10005",
@@ -100,6 +103,7 @@ export const products = [
     expiryDate: "2026-07-01",
     location: "A1-05",
     status: "สินค้าหมด",
+    stockAction: "ยังไม่ได้เปิดสตอค",
   },
   {
     code: "P-10007",

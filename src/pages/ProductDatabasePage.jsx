@@ -190,6 +190,7 @@ export function ProductDatabasePage() {
           product.supplier,
           product.location,
           product.status,
+          product.stockAction,
           ...(product.tags || []),
         ]
           .join(" ")
@@ -352,7 +353,7 @@ export function ProductDatabasePage() {
   function disableProduct(productCode) {
     setProductItems((current) =>
       current.map((product) =>
-        product.code === productCode ? { ...product, status: "เลิกขาย" } : product
+        product.code === productCode ? { ...product, status: "เลิกขาย", stockAction: "ไม่ขาย" } : product
       )
     );
   }

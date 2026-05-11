@@ -34,6 +34,36 @@ function SortIcon({ isActive, direction }) {
   return direction === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} />;
 }
 
+const actionToneMap = {
+  เปิดสตอค: "open",
+  ตั้งสตอค: "setup",
+  ปิดสตอค: "closed",
+  พรีออเดอร์: "preorder",
+  ไม่ขาย: "not-sale",
+  ยังไม่ได้เปิดสตอค: "pending",
+  "ตั้งสตอค sale": "sale-setup",
+};
+
+function getStockAction(product) {
+  if (product.stockAction) {
+    return product.stockAction;
+  }
+
+  if (product.status === "เลิกขาย") {
+    return "ไม่ขาย";
+  }
+
+  if (product.status === "Pre Order") {
+    return "พรีออเดอร์";
+  }
+
+  if (product.stock <= 0) {
+    return "ตั้งสตอค";
+  }
+
+  return "เปิดสตอค";
+}
+
 export function ProductTable({ onDisableProduct, onEditProduct, onSort, products, sortConfig }) {
   function renderSortHeader(key, label, helperText) {
     const isActive = sortConfig.key === key;
@@ -59,11 +89,11 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
       <table>
         <thead>
           <tr>
-            <th>{renderSortHeader("code", "รหัส / Barcode")}</th>
-            <th>สินค้า / Tag</th>
+            <th className="sticky-col sticky-code">{renderSortHeader("code", "รหัส / Barcode")}</th>
+            <th className="sticky-col sticky-product">สินค้า / Tag</th>
+            <th className="sticky-col sticky-stock">คงเหลือ</th>
             <th>{renderSortHeader("category", "หมวดหมู่")}</th>
             <th>{renderSortHeader("productType", "ประเภทสินค้า")}</th>
-            <th>คงเหลือ</th>
             <th>จุดเตือน</th>
             <th>{renderSortHeader("supplier", "Supplier")}</th>
             <th>ต้นทุน</th>
@@ -71,6 +101,7 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
             <th>{renderSortHeader("expiryDate", "หมดอายุ")}</th>
             <th>จัดเก็บ</th>
             <th>สถานะ</th>
+            <th>Action</th>
             <th>จัดการ</th>
           </tr>
         </thead>
@@ -78,24 +109,26 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
           {products.map((product) => {
             const isLowStock = product.stock <= product.reorderPoint;
             const expiryTone = getExpiryTone(product.expiryDate);
+            const stockAction = getStockAction(product);
+            const actionTone = actionToneMap[stockAction] || "open";
             return (
               <tr key={product.code}>
-                <td>
+                <td className="sticky-col sticky-code">
                   <strong>{product.code}</strong>
                   <span className="muted">{product.barcode}</span>
                 </td>
-                <td>
+                <td className="sticky-col sticky-product">
                   <strong>{product.name}</strong>
                   {product.tags?.length > 0 && <span className="muted">{product.tags.join(", ")}</span>}
                 </td>
-                <td>{product.category}</td>
-                <td>{product.productType}</td>
-                <td>
+                <td className="sticky-col sticky-stock">
                   <span className={isLowStock ? "stock low" : "stock"}>
                     {isLowStock && <AlertTriangle size={15} />}
                     {product.stock} {product.unit}
                   </span>
                 </td>
+                <td>{product.category}</td>
+                <td>{product.productType}</td>
                 <td>
                   {product.reorderPoint} {product.unit}
                 </td>
@@ -110,6 +143,9 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                 <td>{product.location}</td>
                 <td>
                   <StatusBadge product={product} />
+                </td>
+                <td>
+                  <span className={`action-badge ${actionTone}`}>{stockAction}</span>
                 </td>
                 <td>
                   <div className="row-actions">
