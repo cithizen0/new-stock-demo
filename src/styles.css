@@ -170,7 +170,6 @@ p {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
   min-height: 100vh;
-  transition: grid-template-columns 180ms ease;
 }
 
 .app-shell.sidebar-collapsed {
@@ -738,6 +737,7 @@ td:nth-child(6) {
 th:nth-child(7),
 td:nth-child(7) {
   overflow-wrap: normal;
+  font-size: 0.8rem;
   width: 190px;
 }
 
@@ -793,6 +793,18 @@ th {
 
 td {
   color: #263241;
+}
+
+tbody tr:hover td {
+  background: #f3f8fb;
+}
+
+tbody tr:hover .sticky-col {
+  background: #f3f8fb;
+}
+
+tbody tr:hover .sticky-stock {
+  box-shadow: 8px 0 14px -14px rgba(18, 31, 44, 0.45);
 }
 
 .sticky-col {

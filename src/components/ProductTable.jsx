@@ -98,7 +98,7 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
         <thead>
           <tr>
             <th className="sticky-col sticky-code">{renderSortHeader("code", "รหัส / Barcode")}</th>
-            <th className="sticky-col sticky-product">สินค้า / Tag</th>
+            <th className="sticky-col sticky-product">{renderSortHeader("name", "สินค้า / Tag")}</th>
             <th className="sticky-col sticky-stock">คงเหลือ</th>
             <th>{renderSortHeader("category", "หมวดหมู่")}</th>
             <th>{renderSortHeader("productType", "ประเภทสินค้า")}</th>

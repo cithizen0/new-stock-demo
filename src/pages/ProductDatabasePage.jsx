@@ -216,6 +216,10 @@ export function ProductDatabasePage() {
         result = compareText(first.category, second.category);
       }
 
+      if (sortConfig.key === "name") {
+        result = compareText(first.name, second.name);
+      }
+
       if (sortConfig.key === "productType") {
         result = compareText(first.productType, second.productType);
       }
