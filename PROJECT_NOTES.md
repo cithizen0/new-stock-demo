@@ -550,3 +550,22 @@ src/
 ### Decisions
 
 - เมนูที่ยังไม่ได้ทำควรแสดง placeholder ของตัวเองก่อน ไม่ควร fallback ไปหน้า Product Database
+
+## Session Update 2026-05-12 Demo Repo Deploy
+
+### Current status
+
+- สร้าง build สำหรับ GitHub Pages ด้วย base path `/new-stock-demo/`
+- Push ไฟล์ build ไปที่ repo demo แยก `https://github.com/cithizen0/new-stock-demo.git`
+- Commit ใน repo demo: `86dbac6 Deploy stock demo`
+- ลิงก์ที่จะใช้หลังเปิด GitHub Pages คือ `https://cithizen0.github.io/new-stock-demo/`
+- โปรเจกต์หลัก `E:\new-stock-home` ยังสะอาดและ sync กับ `origin/main` ก่อนเพิ่ม note รอบปิดงาน
+
+### Next tasks
+
+- เปิด GitHub Pages ใน repo `new-stock-demo`: Settings > Pages > Deploy from a branch > `main` > `/root`
+- หลัง Pages deploy เสร็จ ให้เปิดลิงก์ demo ตรวจว่า assets โหลดครบและทีมเข้าได้
+
+### Decisions
+
+- ใช้ repo demo แยกแบบ public เพื่อให้พนักงานเปิดดูได้โดยไม่ต้องสมัคร GitHub และไม่ต้องเปิด repo หลัก
