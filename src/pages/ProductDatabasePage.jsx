@@ -1,7 +1,6 @@
 import { AlertTriangle, Check, Plus, Search, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { ProductTable } from "../components/ProductTable";
-import { products } from "../data/products";
 import { parseDate } from "../utils/formatters";
 
 const blankProduct = {
@@ -126,11 +125,10 @@ function findSimilarMasterNames(name, items) {
     .slice(0, 3);
 }
 
-export function ProductDatabasePage() {
-  const [productItems, setProductItems] = useState(products);
-  const [categoryItems, setCategoryItems] = useState(() => createMasterItems(products, "category"));
-  const [productTypeItems, setProductTypeItems] = useState(() => createMasterItems(products, "productType"));
-  const [supplierItems, setSupplierItems] = useState(() => createMasterItems(products, "supplier"));
+export function ProductDatabasePage({ productItems, setProductItems }) {
+  const [categoryItems, setCategoryItems] = useState(() => createMasterItems(productItems, "category"));
+  const [productTypeItems, setProductTypeItems] = useState(() => createMasterItems(productItems, "productType"));
+  const [supplierItems, setSupplierItems] = useState(() => createMasterItems(productItems, "supplier"));
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ทั้งหมด");
   const [selectedProductType, setSelectedProductType] = useState("ทั้งหมด");

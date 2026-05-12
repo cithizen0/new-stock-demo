@@ -1,14 +1,13 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { products } from "../data/products";
 import { formatDate, parseDate } from "../utils/formatters";
 
 const expirySoonDays = 30;
 
-function findProductByCodeOrBarcode(value) {
+function findProductByCodeOrBarcode(items, value) {
   const cleanValue = value.trim().toLowerCase();
 
-  return products.find(
+  return items.find(
     (product) =>
       product.code.toLowerCase() === cleanValue || product.barcode.toLowerCase() === cleanValue
   );
@@ -58,8 +57,8 @@ function isPriorityMonitorProduct(product) {
   return product.stock <= product.reorderPoint || diffDays <= expirySoonDays;
 }
 
-function buildMonitorGroup(id, name, description, predicate, limit = 8) {
-  const productCodes = products
+function buildMonitorGroup(items, id, name, description, predicate, limit = 8) {
+  const productCodes = items
     .filter(predicate)
     .sort(compareMonitorProducts)
     .slice(0, limit)
@@ -73,42 +72,52 @@ function buildMonitorGroup(id, name, description, predicate, limit = 8) {
   };
 }
 
-const initialGroups = [
-  buildMonitorGroup(
-    "priority",
-    "ต้องดูทุกวัน",
-    "สินค้าที่คงเหลือต่ำกว่าจุดเตือนหรือใกล้หมดอายุ",
-    isPriorityMonitorProduct
-  ),
-  buildMonitorGroup(
-    "skincare",
-    "สกินแคร์ / อาโมนิ",
-    "สินค้าในกลุ่มสกินแคร์และอาหารเสริมที่ทีมต้องเช็กบ่อย",
-    (product) => product.category === "สกินแคร์"
-  ),
-  buildMonitorGroup(
-    "fragrance",
-    "น้ำหอม JANUA",
-    "กลุ่มน้ำหอมและสินค้าที่เกี่ยวกับ JANUA",
-    (product) => product.category === "น้ำหอม"
-  ),
-  buildMonitorGroup(
-    "oral",
-    "ช่องปาก / WonderSmile",
-    "สินค้ากลุ่มช่องปากสำหรับทวนสต็อกและวันหมดอายุ",
-    (product) => product.category === "ช่องปาก"
-  ),
-  buildMonitorGroup(
-    "accessories",
-    "อุปกรณ์เสริม",
-    "กลุ่มสินค้าอุปกรณ์เสริมที่หยิบใช้งานบ่อย",
-    (product) => product.category === "อุปกรณ์เสริม"
-  ),
-];
+function createInitialGroups(items) {
+  return [
+    buildMonitorGroup(
+      items,
+      "priority",
+      "ต้องดูทุกวัน",
+      "สินค้าที่คงเหลือต่ำกว่าจุดเตือนหรือใกล้หมดอายุ",
+      isPriorityMonitorProduct
+    ),
+    buildMonitorGroup(
+      items,
+      "skincare",
+      "สกินแคร์ / อาโมนิ",
+      "สินค้าในกลุ่มสกินแคร์และอาหารเสริมที่ทีมต้องเช็กบ่อย",
+      (product) => product.category === "สกินแคร์"
+    ),
+    buildMonitorGroup(
+      items,
+      "fragrance",
+      "น้ำหอม JANUA",
+      "กลุ่มน้ำหอมและสินค้าที่เกี่ยวกับ JANUA",
+      (product) => product.category === "น้ำหอม"
+    ),
+    buildMonitorGroup(
+      items,
+      "oral",
+      "ช่องปาก / WonderSmile",
+      "สินค้ากลุ่มช่องปากสำหรับทวนสต็อกและวันหมดอายุ",
+      (product) => product.category === "ช่องปาก"
+    ),
+    buildMonitorGroup(
+      items,
+      "accessories",
+      "อุปกรณ์เสริม",
+      "กลุ่มสินค้าอุปกรณ์เสริมที่หยิบใช้งานบ่อย",
+      (product) => product.category === "อุปกรณ์เสริม"
+    ),
+  ];
+}
 
-export function StockMonitorPage() {
-  const [groups, setGroups] = useState(initialGroups);
-  const [selectedGroupId, setSelectedGroupId] = useState(initialGroups[0].id);
+export function StockMonitorPage({ productItems }) {
+  const [groups, setGroups] = useState(() => createInitialGroups(productItems));
+  const [selectedGroupId, setSelectedGroupId] = useState(() => {
+    const [firstGroup] = createInitialGroups(productItems);
+    return firstGroup.id;
+  });
   const [barcodeInput, setBarcodeInput] = useState("");
   const [message, setMessage] = useState("");
   const inputRef = useRef(null);
@@ -117,9 +126,9 @@ export function StockMonitorPage() {
   const groupProducts = useMemo(
     () =>
       selectedGroup.productCodes
-        .map((code) => products.find((product) => product.code === code))
+        .map((code) => productItems.find((product) => product.code === code))
         .filter(Boolean),
-    [selectedGroup]
+    [productItems, selectedGroup]
   );
 
   function updateSelectedGroup(nextCodes) {
@@ -132,7 +141,7 @@ export function StockMonitorPage() {
 
   function addProductToGroup(event) {
     event.preventDefault();
-    const product = findProductByCodeOrBarcode(barcodeInput);
+    const product = findProductByCodeOrBarcode(productItems, barcodeInput);
 
     if (!product) {
       setMessage("ไม่พบสินค้าจากรหัสหรือ barcode นี้");
@@ -169,8 +178,8 @@ export function StockMonitorPage() {
 
   function sortSelectedGroupProducts() {
     const nextCodes = [...selectedGroup.productCodes].sort((firstCode, secondCode) => {
-      const firstProduct = products.find((product) => product.code === firstCode);
-      const secondProduct = products.find((product) => product.code === secondCode);
+      const firstProduct = productItems.find((product) => product.code === firstCode);
+      const secondProduct = productItems.find((product) => product.code === secondCode);
 
       if (!firstProduct && !secondProduct) {
         return 0;
@@ -232,98 +241,126 @@ export function StockMonitorPage() {
           </aside>
 
           <div className="monitor-content">
-          <div className="monitor-head">
-            <div>
-              <h2>{selectedGroup.name}</h2>
-              <p>{selectedGroup.description}</p>
+            <div className="monitor-head">
+              <div>
+                <h2>{selectedGroup.name}</h2>
+                <p>{selectedGroup.description}</p>
+              </div>
+              <div className="monitor-head-actions">
+                <button className="secondary-action" type="button" onClick={sortSelectedGroupProducts}>
+                  <ArrowUpDown size={18} />
+                  <span>จัดเรียงสินค้า</span>
+                </button>
+                <form className="barcode-add-form" onSubmit={addProductToGroup}>
+                  <label>
+                    เพิ่มสินค้าด้วยรหัส / barcode
+                    <div>
+                      <input
+                        ref={inputRef}
+                        value={barcodeInput}
+                        onChange={(event) => {
+                          setBarcodeInput(event.target.value);
+                          setMessage("");
+                        }}
+                        placeholder="เช่น 8851001000012 หรือ P-10001"
+                      />
+                      <button className="primary-action" type="submit">
+                        <Plus size={18} />
+                        <span>เพิ่ม</span>
+                      </button>
+                    </div>
+                  </label>
+                </form>
+              </div>
             </div>
-            <div className="monitor-head-actions">
-              <button className="secondary-action" type="button" onClick={sortSelectedGroupProducts}>
-                <ArrowUpDown size={18} />
-                <span>จัดเรียงสินค้า</span>
-              </button>
-              <form className="barcode-add-form" onSubmit={addProductToGroup}>
-                <label>
-                  เพิ่มสินค้าด้วยรหัส / barcode
-                  <div>
-                    <input
-                      ref={inputRef}
-                      value={barcodeInput}
-                      onChange={(event) => {
-                        setBarcodeInput(event.target.value);
-                        setMessage("");
-                      }}
-                      placeholder="เช่น 8851001000012 หรือ P-10001"
-                    />
-                    <button className="primary-action" type="submit">
-                      <Plus size={18} />
-                      <span>เพิ่ม</span>
-                    </button>
-                  </div>
-                </label>
-              </form>
-            </div>
-          </div>
 
             {message && <div className="monitor-message">{message}</div>}
 
-            <div className="monitor-list">
-              {groupProducts.map((product, index) => {
-                const isStockWarning = product.stock <= product.reorderPoint;
-                return (
-                  <article className="monitor-row" key={product.code}>
-                    <div className="monitor-index">{index + 1}</div>
-                    <div className="monitor-main">
-                      <strong>{product.name}</strong>
-                      <span>
-                        {product.code} / {product.barcode}
-                      </span>
-                    </div>
-                    <div className="monitor-meta">
-                      <span>{product.category}</span>
-                      <span>{product.productType}</span>
-                    </div>
-                    <div className="monitor-stock">
-                      <strong className={isStockWarning ? "low" : ""}>
-                        {product.stock} {product.unit}
-                      </strong>
-                      <span>จุดเตือน {product.reorderPoint}</span>
-                    </div>
-                    <div className="monitor-supplier">
-                      <strong>{product.supplier}</strong>
-                      <span>หมดอายุ {formatDate(product.expiryDate)}</span>
-                    </div>
-                    <div className="monitor-actions">
-                      <button
-                        aria-label={`ขยับ ${product.name} ขึ้น`}
-                        className="icon-action"
-                        disabled={index === 0}
-                        onClick={() => moveProduct(product.code, -1)}
-                        title="ขยับขึ้น"
-                      >
-                        <ArrowUp size={16} />
-                      </button>
-                      <button
-                        aria-label={`ขยับ ${product.name} ลง`}
-                        className="icon-action"
-                        disabled={index === groupProducts.length - 1}
-                        onClick={() => moveProduct(product.code, 1)}
-                        title="ขยับลง"
-                      >
-                        <ArrowDown size={16} />
-                      </button>
-                      <button
-                        aria-label={`ลบ ${product.name} ออกจากกลุ่ม`}
-                        className="icon-action danger"
-                        onClick={() => removeProduct(product.code)}
-                        title="ลบออกจากกลุ่ม"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
+            <div className="table-wrap monitor-table-wrap">
+              <table className="monitor-table">
+                <thead>
+                  <tr>
+                    <th>ลำดับ</th>
+                    <th>รหัส / Barcode</th>
+                    <th>สินค้า</th>
+                    <th>หมวดหมู่</th>
+                    <th>ประเภทสินค้า</th>
+                    <th>คงเหลือ</th>
+                    <th>จุดเตือน</th>
+                    <th>Supplier</th>
+                    <th>หมดอายุ</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {groupProducts.map((product, index) => {
+                    const isStockWarning = product.stock <= product.reorderPoint;
+                    return (
+                      <tr key={product.code}>
+                        <td>
+                          <span className="monitor-index">{index + 1}</span>
+                        </td>
+                        <td>
+                          <strong>{product.code}</strong>
+                          <span className="muted">{product.barcode}</span>
+                        </td>
+                        <td>
+                          <strong>{product.name}</strong>
+                        </td>
+                        <td>{product.category}</td>
+                        <td>{product.productType}</td>
+                        <td>
+                          <span className={isStockWarning ? "stock low" : "stock"}>
+                            {product.stock} {product.unit}
+                          </span>
+                        </td>
+                        <td>
+                          {product.reorderPoint} {product.unit}
+                        </td>
+                        <td>{product.supplier}</td>
+                        <td>{formatDate(product.expiryDate)}</td>
+                        <td>
+                          <div className="monitor-actions">
+                            <button
+                              aria-label={`ขยับ ${product.name} ขึ้น`}
+                              className="icon-action"
+                              disabled={index === 0}
+                              onClick={() => moveProduct(product.code, -1)}
+                              title="ขยับขึ้น"
+                            >
+                              <ArrowUp size={16} />
+                            </button>
+                            <button
+                              aria-label={`ขยับ ${product.name} ลง`}
+                              className="icon-action"
+                              disabled={index === groupProducts.length - 1}
+                              onClick={() => moveProduct(product.code, 1)}
+                              title="ขยับลง"
+                            >
+                              <ArrowDown size={16} />
+                            </button>
+                            <button
+                              aria-label={`ลบ ${product.name} ออกจากกลุ่ม`}
+                              className="icon-action danger"
+                              onClick={() => removeProduct(product.code)}
+                              title="ลบออกจากกลุ่ม"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+
+              {groupProducts.length === 0 && (
+                <div className="empty-state">
+                  <Search size={24} />
+                  <p>ยังไม่มีสินค้าในกลุ่มนี้</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

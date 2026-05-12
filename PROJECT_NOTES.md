@@ -499,3 +499,54 @@ src/
 
 - ใช้ข้อมูลสินค้าปัจจุบันสร้างกลุ่มตัวอย่างอัตโนมัติแทนการใส่รหัสค้างไว้
 - ให้กลุ่มเริ่มต้นสะท้อนงานคลังจริงมากขึ้น ไม่ใช่ sample เดิมจากรอบ prototype
+
+## Session Update 2026-05-12 Stock Monitor Table Layout
+
+### Current status
+
+- เปลี่ยนรายการสินค้าในหน้า `Stock Mornitor` จาก card/list เป็นตารางพร้อมหัวตาราง
+- หัวตารางใช้ sticky header เหมือนหน้า Product Database
+- พื้นที่ตารางของ Stock Monitor ใช้ความสูงเต็ม panel ที่เหลือ เพื่อให้ความรู้สึกและพื้นที่ใช้งานใกล้กับหน้าฐานข้อมูลสินค้า
+- ตารางยังรองรับ horizontal scroll สำหรับคอลัมน์หลายช่อง และยังใช้ปุ่มขยับขึ้น/ลง/ลบสินค้าในกลุ่มได้เหมือนเดิม
+
+### Next tasks
+
+- ทดลองกับกลุ่มที่มีรายการยาวกว่า 8 รายการเพื่อดู sticky header ตอน scroll แนวตั้งจริง
+- พิจารณาเพิ่มคอลัมน์สถานะหรือ action ของสินค้าใน Stock Monitor ถ้าต้องใช้ตัดสินใจหน้างาน
+
+### Decisions
+
+- หน้า Stock Monitor จะใช้รูปแบบตารางเป็นหลัก เพื่อให้สแกนข้อมูลคงเหลือ จุดเตือน supplier และวันหมดอายุได้เร็วขึ้น
+
+## Session Update 2026-05-12 Stock Monitor Product Source
+
+### Current status
+
+- ตรวจแล้วว่าข้อมูล SKU ที่หน้า Stock Monitor แสดงใช้ field จากสินค้า source เดียวกับหน้า Product Database
+- ย้าย `productItems` state ขึ้นไปไว้ที่ `App` แล้วส่งให้ทั้ง `ProductDatabasePage` และ `StockMonitorPage`
+- หน้า Stock Monitor จึงอ่านข้อมูลสินค้า เช่น barcode, ชื่อสินค้า, หมวดหมู่, ประเภทสินค้า, คงเหลือ, จุดเตือน, Supplier และวันหมดอายุ จาก state ชุดเดียวกับหน้า Product Database
+- ตรวจ data แล้ว `code` ไม่ซ้ำ, `barcode` ไม่ซ้ำ และ field ที่ Stock Monitor ใช้ครบทุก SKU
+
+### Next tasks
+
+- ถ้าต้องให้การแก้ไขรหัส SKU แล้วกลุ่ม Stock Monitor ตามไปยังรหัสใหม่ ควรวางกติกาว่ารหัส SKU แก้ได้หรือไม่ก่อนต่อ database จริง
+
+### Decisions
+
+- ใช้ product state กลางในระดับ `App` เป็นแหล่งข้อมูลร่วมของหน้า Product Database และ Stock Monitor ระหว่าง prototype session
+
+## Session Update 2026-05-12 Page Routing Fix
+
+### Current status
+
+- แก้ routing mock ใน `App` ไม่ให้เมนูที่ไม่ใช่ Stock Monitor ย้อนกลับไปหน้า Product Database ทั้งหมด
+- เพิ่มหน้า `รับสินค้าเข้า` แบบ placeholder เพื่อให้กดเมนูแล้วเข้าหน้าถูกต้อง
+- เพิ่ม placeholder กลางสำหรับเมนูที่ยังไม่ได้พัฒนา เช่น เบิกสินค้าออก ประวัติ รายงาน ผู้ใช้งาน และตั้งค่า
+
+### Next tasks
+
+- พัฒนาหน้า `รับสินค้าเข้า` ให้เป็น flow จริงสำหรับยิง barcode, ใส่จำนวนรับเข้า และบันทึกผู้ทำรายการ
+
+### Decisions
+
+- เมนูที่ยังไม่ได้ทำควรแสดง placeholder ของตัวเองก่อน ไม่ควร fallback ไปหน้า Product Database
