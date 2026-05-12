@@ -44,6 +44,14 @@ const actionToneMap = {
   "ตั้งสตอค sale": "sale-setup",
 };
 
+const taxToneMap = {
+  "รวม VAT": "included",
+  "VAT บวกเพิ่ม": "added",
+  "ไม่มี VAT": "no-vat",
+  "ปลอด VAT": "exempt",
+  "-": "unknown",
+};
+
 function getStockAction(product) {
   if (product.stockAction) {
     return product.stockAction;
@@ -97,6 +105,7 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
             <th>จุดเตือน</th>
             <th>{renderSortHeader("supplier", "Supplier")}</th>
             <th>ต้นทุน</th>
+            <th>ภาษี</th>
             <th>ราคาขาย</th>
             <th>{renderSortHeader("expiryDate", "หมดอายุ")}</th>
             <th>จัดเก็บ</th>
@@ -134,6 +143,9 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                 </td>
                 <td>{product.supplier}</td>
                 <td>{formatNumber(product.cost, 2)}</td>
+                <td>
+                  <span className={`tax-badge ${taxToneMap[product.tax] || "unknown"}`}>{product.tax || "-"}</span>
+                </td>
                 <td>{formatNumber(product.price)}</td>
                 <td>
                   <span className={expiryTone ? `expiry ${expiryTone}` : "expiry"}>

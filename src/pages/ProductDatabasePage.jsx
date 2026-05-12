@@ -17,6 +17,7 @@ const blankProduct = {
   reorderPoint: 0,
   supplier: "",
   cost: 0,
+  tax: "-",
   price: 0,
   expiryDate: "-",
   location: "",
@@ -26,6 +27,7 @@ const blankProduct = {
 const defaultStatusFilter = "ทั้งหมดไม่รวมเลิกขาย";
 const statusOptions = ["ขายอยู่", "Pre Order", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
 const statusFilterOptions = [defaultStatusFilter, "ทั้งหมด", ...statusOptions];
+const taxOptions = ["รวม VAT", "VAT บวกเพิ่ม", "ไม่มี VAT", "ปลอด VAT", "-"];
 const masterTypes = {
   productType: {
     label: "ประเภทสินค้า",
@@ -190,6 +192,7 @@ export function ProductDatabasePage() {
           product.supplier,
           product.location,
           product.status,
+          product.tax,
           product.stockAction,
           ...(product.tags || []),
         ]
@@ -249,6 +252,7 @@ export function ProductDatabasePage() {
       productType: activeProductTypes[0] || "",
       category: activeCategories[0] || "",
       supplier: activeSuppliers[0] || "",
+      tax: "-",
       tagsText: "",
     });
     setIsFormOpen(true);
@@ -258,6 +262,7 @@ export function ProductDatabasePage() {
     setEditingCode(product.code);
     setFormProduct({
       ...product,
+      tax: product.tax || "-",
       tagsText: (product.tags || []).join(", "),
     });
     setIsFormOpen(true);
@@ -596,6 +601,16 @@ export function ProductDatabasePage() {
               <label>
                 ต้นทุน
                 <input min="0" step="0.01" type="number" value={formProduct.cost} onChange={(event) => updateFormValue("cost", event.target.value)} />
+              </label>
+              <label>
+                ภาษี
+                <select value={formProduct.tax} onChange={(event) => updateFormValue("tax", event.target.value)}>
+                  {taxOptions.map((tax) => (
+                    <option key={tax} value={tax}>
+                      {tax}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 ราคาขาย

@@ -1,5 +1,5 @@
 export function getStatusTone(product) {
-  if (product.stock === 0 || product.status === "สินค้าหมด") {
+  if (product.status === "สินค้าหมด") {
     return "danger";
   }
 

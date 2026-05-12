@@ -642,7 +642,7 @@ td span {
 
 table {
   border-collapse: collapse;
-  min-width: 1660px;
+  min-width: 1850px;
   table-layout: fixed;
   width: 100%;
 }
@@ -748,31 +748,37 @@ td:nth-child(8) {
 
 th:nth-child(9),
 td:nth-child(9) {
-  width: 86px;
+  width: 110px;
+  white-space: nowrap;
 }
 
 th:nth-child(10),
 td:nth-child(10) {
-  width: 118px;
+  width: 86px;
 }
 
 th:nth-child(11),
 td:nth-child(11) {
-  width: 94px;
+  width: 118px;
 }
 
 th:nth-child(12),
 td:nth-child(12) {
-  width: 118px;
+  width: 94px;
 }
 
 th:nth-child(13),
 td:nth-child(13) {
-  width: 138px;
+  width: 118px;
 }
 
 th:nth-child(14),
 td:nth-child(14) {
+  width: 138px;
+}
+
+th:nth-child(15),
+td:nth-child(15) {
   width: 92px;
 }
 
@@ -856,12 +862,21 @@ th.sticky-col {
   padding: 2px 8px;
 }
 
+.status,
+.action-badge,
+.tax-badge {
+  font-size: 0.9rem;
+}
+
+.tax-badge {
+  font-size: 0.8rem;
+}
+
 .status {
   background: #e8f5ef;
   border-radius: 999px;
   color: #116149;
   display: inline-block;
-  font-size: 0.9rem;
   font-weight: 800;
   padding: 3px 8px;
   white-space: nowrap;
@@ -900,7 +915,6 @@ th.sticky-col {
 .action-badge {
   border-radius: 999px;
   display: inline-block;
-  font-size: 0.9rem;
   font-weight: 900;
   padding: 3px 8px;
   white-space: nowrap;
@@ -939,6 +953,39 @@ th.sticky-col {
 .action-badge.sale-setup {
   background: #ffedd5;
   color: #c2410c;
+}
+
+.tax-badge {
+  border-radius: 999px;
+  display: inline-block;
+  font-weight: 900;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.tax-badge.included {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tax-badge.added {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.tax-badge.no-vat {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.tax-badge.exempt {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.tax-badge.unknown {
+  background: #e5e7eb;
+  color: #4b5563;
 }
 
 .row-actions {
