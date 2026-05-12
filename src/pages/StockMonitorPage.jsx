@@ -1,28 +1,9 @@
-import { ArrowDown, ArrowUp, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { products } from "../data/products";
-import { formatDate } from "../utils/formatters";
+import { formatDate, parseDate } from "../utils/formatters";
 
-const initialGroups = [
-  {
-    id: "fast-moving",
-    name: "ขายดี ต้องดูทุกวัน",
-    description: "สินค้าที่ต้อง monitor บ่อย",
-    productCodes: ["P-10001", "P-10005", "P-10006", "P-10018", "P-10020"],
-  },
-  {
-    id: "supplier-print",
-    name: "Supplier: Print House",
-    description: "เตรียมข้อมูลสำหรับสั่งของจาก supplier เดียวกัน",
-    productCodes: ["P-10003", "P-10014", "P-10015", "P-10016"],
-  },
-  {
-    id: "cold-chain",
-    name: "แช่เย็น / แช่แข็ง",
-    description: "สินค้าที่ต้องดูวันหมดอายุและจำนวนคงเหลือใกล้ชิด",
-    productCodes: ["P-10017", "P-10018", "P-10019", "P-10020"],
-  },
-];
+const expirySoonDays = 30;
 
 function findProductByCodeOrBarcode(value) {
   const cleanValue = value.trim().toLowerCase();
@@ -32,6 +13,98 @@ function findProductByCodeOrBarcode(value) {
       product.code.toLowerCase() === cleanValue || product.barcode.toLowerCase() === cleanValue
   );
 }
+
+function compareMonitorProducts(first, second) {
+  const firstWarning = first.stock <= first.reorderPoint;
+  const secondWarning = second.stock <= second.reorderPoint;
+
+  if (firstWarning !== secondWarning) {
+    return firstWarning ? -1 : 1;
+  }
+
+  const firstExpiry = parseDate(first.expiryDate);
+  const secondExpiry = parseDate(second.expiryDate);
+
+  if (firstExpiry && secondExpiry && firstExpiry.getTime() !== secondExpiry.getTime()) {
+    return firstExpiry.getTime() - secondExpiry.getTime();
+  }
+
+  if (firstExpiry && !secondExpiry) {
+    return -1;
+  }
+
+  if (!firstExpiry && secondExpiry) {
+    return 1;
+  }
+
+  if (first.stock !== second.stock) {
+    return first.stock - second.stock;
+  }
+
+  return first.name.localeCompare(second.name, "th", { numeric: true, sensitivity: "base" });
+}
+
+function isPriorityMonitorProduct(product) {
+  const expiryDate = parseDate(product.expiryDate);
+
+  if (!expiryDate) {
+    return product.stock <= product.reorderPoint;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diffDays = Math.ceil((expiryDate.getTime() - today.getTime()) / 86400000);
+
+  return product.stock <= product.reorderPoint || diffDays <= expirySoonDays;
+}
+
+function buildMonitorGroup(id, name, description, predicate, limit = 8) {
+  const productCodes = products
+    .filter(predicate)
+    .sort(compareMonitorProducts)
+    .slice(0, limit)
+    .map((product) => product.code);
+
+  return {
+    id,
+    name,
+    description,
+    productCodes,
+  };
+}
+
+const initialGroups = [
+  buildMonitorGroup(
+    "priority",
+    "ต้องดูทุกวัน",
+    "สินค้าที่คงเหลือต่ำกว่าจุดเตือนหรือใกล้หมดอายุ",
+    isPriorityMonitorProduct
+  ),
+  buildMonitorGroup(
+    "skincare",
+    "สกินแคร์ / อาโมนิ",
+    "สินค้าในกลุ่มสกินแคร์และอาหารเสริมที่ทีมต้องเช็กบ่อย",
+    (product) => product.category === "สกินแคร์"
+  ),
+  buildMonitorGroup(
+    "fragrance",
+    "น้ำหอม JANUA",
+    "กลุ่มน้ำหอมและสินค้าที่เกี่ยวกับ JANUA",
+    (product) => product.category === "น้ำหอม"
+  ),
+  buildMonitorGroup(
+    "oral",
+    "ช่องปาก / WonderSmile",
+    "สินค้ากลุ่มช่องปากสำหรับทวนสต็อกและวันหมดอายุ",
+    (product) => product.category === "ช่องปาก"
+  ),
+  buildMonitorGroup(
+    "accessories",
+    "อุปกรณ์เสริม",
+    "กลุ่มสินค้าอุปกรณ์เสริมที่หยิบใช้งานบ่อย",
+    (product) => product.category === "อุปกรณ์เสริม"
+  ),
+];
 
 export function StockMonitorPage() {
   const [groups, setGroups] = useState(initialGroups);
@@ -94,6 +167,30 @@ export function StockMonitorPage() {
     updateSelectedGroup(selectedGroup.productCodes.filter((code) => code !== productCode));
   }
 
+  function sortSelectedGroupProducts() {
+    const nextCodes = [...selectedGroup.productCodes].sort((firstCode, secondCode) => {
+      const firstProduct = products.find((product) => product.code === firstCode);
+      const secondProduct = products.find((product) => product.code === secondCode);
+
+      if (!firstProduct && !secondProduct) {
+        return 0;
+      }
+
+      if (!firstProduct) {
+        return 1;
+      }
+
+      if (!secondProduct) {
+        return -1;
+      }
+
+      return compareMonitorProducts(firstProduct, secondProduct);
+    });
+
+    updateSelectedGroup(nextCodes);
+    setMessage("จัดเรียงสินค้าในกลุ่มแล้ว");
+  }
+
   return (
     <main className="workspace">
       <section className="panel monitor-panel">
@@ -135,11 +232,16 @@ export function StockMonitorPage() {
           </aside>
 
           <div className="monitor-content">
-            <div className="monitor-head">
-              <div>
-                <h2>{selectedGroup.name}</h2>
-                <p>{selectedGroup.description}</p>
-              </div>
+          <div className="monitor-head">
+            <div>
+              <h2>{selectedGroup.name}</h2>
+              <p>{selectedGroup.description}</p>
+            </div>
+            <div className="monitor-head-actions">
+              <button className="secondary-action" type="button" onClick={sortSelectedGroupProducts}>
+                <ArrowUpDown size={18} />
+                <span>จัดเรียงสินค้า</span>
+              </button>
               <form className="barcode-add-form" onSubmit={addProductToGroup}>
                 <label>
                   เพิ่มสินค้าด้วยรหัส / barcode
@@ -161,6 +263,7 @@ export function StockMonitorPage() {
                 </label>
               </form>
             </div>
+          </div>
 
             {message && <div className="monitor-message">{message}</div>}
 

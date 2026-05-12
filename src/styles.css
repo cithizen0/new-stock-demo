@@ -1115,6 +1115,15 @@ th.sticky-col {
   padding: 14px 16px;
 }
 
+.monitor-head-actions {
+  align-items: end;
+  display: flex;
+  flex: 0 1 470px;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
 .monitor-head h2 {
   font-size: 1.03rem;
   margin-bottom: 3px;
@@ -1329,6 +1338,11 @@ th.sticky-col {
   .monitor-head {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .monitor-head-actions {
+    flex-basis: auto;
+    justify-content: stretch;
   }
 
   .barcode-add-form {
