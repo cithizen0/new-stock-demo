@@ -134,7 +134,7 @@ D:\new-stock
 อัปเดตล่าสุดบนเครื่องบ้านอยู่ที่:
 
 ```text
-E:\new-stock-home
+D:\new-stock
 ```
 
 สถานะล่าสุด:
@@ -569,3 +569,20 @@ src/
 ### Decisions
 
 - ใช้ repo demo แยกแบบ public เพื่อให้พนักงานเปิดดูได้โดยไม่ต้องสมัคร GitHub และไม่ต้องเปิด repo หลัก
+## Session Update 2026-05-14 Workspace Move
+
+### Current status
+
+- The active workspace is now `D:\new-stock`.
+- Repo-local instructions are saved in `AGENTS.md` and `agent.md` in this repo.
+- Versioning and backup notes are now documented here for rollback clarity.
+
+### Next tasks
+
+- Continue all work only in `D:\new-stock`.
+- Keep future notes, code changes, and checkpoints in this repo.
+
+### Decisions
+
+- Use `D:\new-stock` as the single source of truth for this project on this machine.
+- Keep `PROJECT_NOTES.md` as the shared handoff memory for the repo.
