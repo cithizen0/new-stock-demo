@@ -189,3 +189,35 @@ export const productsWithSuppliers = products.map((product) => {
     suppliers,
   };
 });
+
+const tagPools = {
+  skincare: ["hydrating", "daily-use", "top-pick", "wholesale"],
+  fragrance: ["signature", "long-wear", "giftable", "best-seller"],
+  "oral-care": ["freshness", "family", "daily-use", "bundle"],
+  accessories: ["everyday", "portable", "bundle", "new-arrival"],
+  misc: ["variety", "seasonal", "value", "promo"],
+};
+
+function pickExtraTags(product) {
+  const primaryTag = Array.isArray(product.tags) && product.tags.length > 0 ? product.tags[0] : "misc";
+  const pool = tagPools[primaryTag] || tagPools.misc;
+  const numericSeed = Number.parseInt(product.code, 10) || 0;
+  const targetCount = 2 + (numericSeed % 2);
+  const existing = Array.isArray(product.tags) ? product.tags.filter(Boolean) : [];
+  const nextTags = [...existing];
+
+  for (let index = 0; nextTags.length < targetCount && index < pool.length * 2; index += 1) {
+    const candidate = pool[(numericSeed + index) % pool.length];
+
+    if (!nextTags.includes(candidate)) {
+      nextTags.push(candidate);
+    }
+  }
+
+  return nextTags.slice(0, 3);
+}
+
+export const productsWithSuppliersAndTags = productsWithSuppliers.map((product) => ({
+  ...product,
+  tags: pickExtraTags(product),
+}));

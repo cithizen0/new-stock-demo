@@ -859,6 +859,14 @@ th.sticky-col {
   margin-top: 1px;
 }
 
+.tag-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
 .supplier-cell {
   font-size: 0.7rem;
 }

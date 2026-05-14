@@ -121,6 +121,7 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
             const expiryTone = getExpiryTone(product.expiryDate);
             const stockAction = getStockAction(product);
             const actionTone = actionToneMap[stockAction] || "open";
+            const tagsLine = product.tags?.length > 0 ? product.tags.join(", ") : "";
             return (
               <tr key={product.code}>
                 <td className="sticky-col sticky-code">
@@ -129,12 +130,11 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                 </td>
                 <td className="sticky-col sticky-product">
                   <strong>{product.name}</strong>
-                  {product.tags?.length > 0 &&
-                    product.tags.map((tag) => (
-                      <span className="muted" key={tag}>
-                        {tag}
-                      </span>
-                    ))}
+                  {tagsLine && (
+                    <span className="muted tag-line" title={tagsLine}>
+                      {tagsLine}
+                    </span>
+                  )}
                 </td>
                 <td className="sticky-col sticky-stock">
                   <span className={isLowStock ? "stock low" : "stock"}>

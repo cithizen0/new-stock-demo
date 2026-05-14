@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Sidebar } from "./components/Sidebar";
-import { productsWithSuppliers as products } from "./data/products";
+import { productsWithSuppliersAndTags as products } from "./data/products";
 import { LoginPage } from "./pages/LoginPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProductDatabasePage } from "./pages/ProductDatabasePage";
