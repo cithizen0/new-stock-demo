@@ -110,8 +110,10 @@ p {
 .search-box input,
 .product-form input,
 .product-form select,
+.product-form textarea,
 .master-form input,
-.master-form select {
+.master-form select,
+.master-form textarea {
   border: 1px solid #cbd5df;
   border-radius: 7px;
   color: #1c2430;
@@ -121,16 +123,20 @@ p {
 .login-form input,
 .product-form input,
 .product-form select,
+.product-form textarea,
 .master-form input,
-.master-form select {
+.master-form select,
+.master-form textarea {
   padding: 13px 14px;
 }
 
 .login-form input:focus,
 .product-form input:focus,
 .product-form select:focus,
+.product-form textarea:focus,
 .master-form input:focus,
 .master-form select:focus,
+.master-form textarea:focus,
 .search-box:focus-within {
   border-color: #0f766e;
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
@@ -468,10 +474,18 @@ td span {
 
 .product-form input,
 .product-form select,
+.product-form textarea,
 .master-form input,
-.master-form select {
+.master-form select,
+.master-form textarea {
   background: #ffffff;
   min-width: 0;
+}
+
+.product-form textarea,
+.master-form textarea {
+  min-height: 96px;
+  resize: vertical;
 }
 
 .master-grid {
@@ -737,7 +751,6 @@ td:nth-child(6) {
 th:nth-child(7),
 td:nth-child(7) {
   overflow-wrap: normal;
-  font-size: 0.8rem;
   width: 190px;
 }
 
@@ -844,6 +857,22 @@ th.sticky-col {
   color: #718196;
   font-size: 0.78rem;
   margin-top: 1px;
+}
+
+.supplier-cell {
+  font-size: 0.7rem;
+}
+
+.supplier-list {
+  display: grid;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.supplier-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stock {

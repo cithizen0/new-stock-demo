@@ -2,6 +2,12 @@ import { AlertTriangle, Check, Plus, Search, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { ProductTable } from "../components/ProductTable";
 import { parseDate } from "../utils/formatters";
+import {
+  getPrimarySupplier,
+  getSupplierList,
+  normalizeSupplierList,
+  supplierListToText,
+} from "../utils/suppliers";
 
 const blankProduct = {
   code: "",
@@ -15,6 +21,7 @@ const blankProduct = {
   unit: "",
   reorderPoint: 0,
   supplier: "",
+  suppliersText: "",
   cost: 0,
   tax: "-",
   price: 0,
@@ -65,8 +72,16 @@ function compareExpiry(first, second) {
   return firstDate.getTime() - secondDate.getTime();
 }
 
-function createMasterItems(items, field) {
-  return Array.from(new Set(items.map((item) => item[field]).filter(Boolean)))
+function createMasterItems(items, field, getValues) {
+  const values = items.flatMap((item) => {
+    if (getValues) {
+      return getValues(item);
+    }
+
+    return [item[field]];
+  });
+
+  return Array.from(new Set(values.filter(Boolean)))
     .sort(compareText)
     .map((name) => ({ name, status: "ใช้งานอยู่" }));
 }
@@ -128,7 +143,9 @@ function findSimilarMasterNames(name, items) {
 export function ProductDatabasePage({ productItems, setProductItems }) {
   const [categoryItems, setCategoryItems] = useState(() => createMasterItems(productItems, "category"));
   const [productTypeItems, setProductTypeItems] = useState(() => createMasterItems(productItems, "productType"));
-  const [supplierItems, setSupplierItems] = useState(() => createMasterItems(productItems, "supplier"));
+  const [supplierItems, setSupplierItems] = useState(() =>
+    createMasterItems(productItems, "supplier", (product) => getSupplierList(product))
+  );
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ทั้งหมด");
   const [selectedProductType, setSelectedProductType] = useState("ทั้งหมด");
@@ -172,7 +189,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
       const matchesProductType =
         selectedProductType === "ทั้งหมด" || product.productType === selectedProductType;
       const matchesSupplier =
-        selectedSupplier === "ทั้งหมด" || product.supplier === selectedSupplier;
+        selectedSupplier === "ทั้งหมด" || getSupplierList(product).includes(selectedSupplier);
       const matchesStockFilter =
         selectedStockFilter === "ทั้งหมด" || product.stock < product.reorderPoint;
       const matchesStatus =
@@ -187,7 +204,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
           product.category,
           product.productType,
           product.name,
-          product.supplier,
+          getSupplierList(product).join(" "),
           product.location,
           product.status,
           product.tax,
@@ -223,7 +240,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
       }
 
       if (sortConfig.key === "supplier") {
-        result = compareText(first.supplier, second.supplier);
+        result = compareText(getPrimarySupplier(first), getPrimarySupplier(second));
       }
 
       if (sortConfig.key === "expiryDate") {
@@ -254,6 +271,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
       productType: activeProductTypes[0] || "",
       category: activeCategories[0] || "",
       supplier: activeSuppliers[0] || "",
+      suppliersText: activeSuppliers[0] || "",
       tax: "-",
       tagsText: "",
     });
@@ -266,6 +284,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
       ...product,
       tax: product.tax || "-",
       tagsText: (product.tags || []).join(", "),
+      suppliersText: supplierListToText(product.suppliers ?? product.supplier),
     });
     setIsFormOpen(true);
   }
@@ -300,10 +319,13 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
   }
 
   function prepareProductForSave(product) {
-    const { tagsText, ...productData } = product;
+    const { suppliersText, tagsText, ...productData } = product;
+    const suppliers = normalizeSupplierList(suppliersText);
 
     return {
       ...productData,
+      supplier: suppliers[0] || "",
+      suppliers,
       tags: tagsText
         .split(",")
         .map((tag) => tag.trim())
@@ -314,6 +336,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
   function saveProduct(event) {
     event.preventDefault();
     const savedProduct = prepareProductForSave(formProduct);
+    const savedSuppliers = getSupplierList(savedProduct);
 
     if (editingCode) {
       setProductItems((current) =>
@@ -326,6 +349,19 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
       setSelectedSupplier("ทั้งหมด");
       setSelectedStockFilter("ทั้งหมด");
       setSelectedStatus(defaultStatusFilter);
+    }
+
+    if (savedSuppliers.length > 0) {
+      setSupplierItems((current) =>
+        Array.from(
+          new Map(
+            [...current, ...savedSuppliers.map((name) => ({ name, status: "ใช้งานอยู่" }))].map((item) => [
+              item.name,
+              item,
+            ])
+          ).values()
+        ).sort((first, second) => compareText(first.name, second.name))
+      );
     }
 
     closeForm();
@@ -592,13 +628,12 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
               </label>
               <label>
                 Supplier
-                <select value={formProduct.supplier} onChange={(event) => updateFormValue("supplier", event.target.value)}>
-                  {Array.from(new Set([...activeSuppliers, formProduct.supplier].filter(Boolean))).sort(compareText).map((supplier) => (
-                    <option key={supplier} value={supplier}>
-                      {supplier}
-                    </option>
-                  ))}
-                </select>
+                <textarea
+                  rows={3}
+                  value={formProduct.suppliersText}
+                  onChange={(event) => updateFormValue("suppliersText", event.target.value)}
+                  placeholder="ใส่ได้หลายบรรทัด หรือคั่นด้วยเครื่องหมาย ,"
+                />
               </label>
               <label>
                 ต้นทุน

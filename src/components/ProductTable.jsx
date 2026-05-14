@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Ban, Pencil, Search } from "lucide-react";
 import { formatDate, formatNumber, parseDate } from "../utils/formatters";
+import { getSupplierList } from "../utils/suppliers";
 import { StatusBadge } from "./StatusBadge";
 
 const expirySoonDays = 30;
@@ -146,7 +147,17 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                 <td>
                   {product.reorderPoint}
                 </td>
-                <td>{product.supplier}</td>
+                <td className="supplier-cell">
+                  <div className="supplier-list">
+                    {getSupplierList(product)
+                      .slice(0, 3)
+                      .map((supplier) => (
+                        <span className="supplier-line" key={supplier} title={supplier}>
+                          {supplier}
+                        </span>
+                      ))}
+                  </div>
+                </td>
                 <td>{formatNumber(product.cost, 2)}</td>
                 <td>
                   <span className={`tax-badge ${taxToneMap[product.tax] || "unknown"}`}>{product.tax || "-"}</span>
