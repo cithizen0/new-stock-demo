@@ -128,7 +128,12 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                 </td>
                 <td className="sticky-col sticky-product">
                   <strong>{product.name}</strong>
-                  {product.tags?.length > 0 && <span className="muted">{product.tags.join(", ")}</span>}
+                  {product.tags?.length > 0 &&
+                    product.tags.map((tag) => (
+                      <span className="muted" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
                 </td>
                 <td className="sticky-col sticky-stock">
                   <span className={isLowStock ? "stock low" : "stock"}>
