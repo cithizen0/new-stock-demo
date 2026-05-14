@@ -831,6 +831,10 @@ th.sticky-col {
   left: 382px;
 }
 
+.compact-text {
+  font-size: 0.8rem;
+}
+
 .sticky-code strong,
 .sticky-code .muted {
   white-space: nowrap;

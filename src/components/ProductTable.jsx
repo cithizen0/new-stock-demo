@@ -100,8 +100,8 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
             <th className="sticky-col sticky-code">{renderSortHeader("code", "รหัส / Barcode")}</th>
             <th className="sticky-col sticky-product">{renderSortHeader("name", "สินค้า / Tag")}</th>
             <th className="sticky-col sticky-stock">คงเหลือ</th>
-            <th>{renderSortHeader("category", "หมวดหมู่")}</th>
-            <th>{renderSortHeader("productType", "ประเภทสินค้า")}</th>
+            <th className="compact-text">{renderSortHeader("category", "หมวดหมู่")}</th>
+            <th className="compact-text">{renderSortHeader("productType", "ประเภทสินค้า")}</th>
             <th>จุดเตือน</th>
             <th>{renderSortHeader("supplier", "Supplier")}</th>
             <th>ต้นทุน</th>
@@ -141,10 +141,10 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                     {product.stock} {product.unit}
                   </span>
                 </td>
-                <td>{product.category}</td>
-                <td>{product.productType}</td>
+                <td className="compact-text">{product.category}</td>
+                <td className="compact-text">{product.productType}</td>
                 <td>
-                  {product.reorderPoint} {product.unit}
+                  {product.reorderPoint}
                 </td>
                 <td>{product.supplier}</td>
                 <td>{formatNumber(product.cost, 2)}</td>
