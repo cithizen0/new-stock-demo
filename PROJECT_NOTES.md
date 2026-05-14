@@ -586,3 +586,8 @@ src/
 
 - Use `D:\new-stock` as the single source of truth for this project on this machine.
 - Keep `PROJECT_NOTES.md` as the shared handoff memory for the repo.
+
+### Checkpoint Note
+
+- Latest checkpoint version name: `Show product tags in database table` (`3c400df`).
+- Future checkpoints should always record the version name explicitly in notes and in the handoff reply.
