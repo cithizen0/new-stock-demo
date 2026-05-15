@@ -631,8 +631,10 @@ td span {
   border: 1px solid #cbd5df;
   border-radius: 7px;
   color: #1c2430;
+  width: 110px;
+  max-width: 110px;
   min-height: 34px;
-  min-width: 150px;
+  min-width: 110px;
   outline: none;
   padding: 0 30px 0 10px;
 }
@@ -643,7 +645,9 @@ td span {
 }
 
 .stock-filter select {
-  min-width: 170px;
+  width: 110px;
+  max-width: 110px;
+  min-width: 110px;
 }
 
 .table-wrap {

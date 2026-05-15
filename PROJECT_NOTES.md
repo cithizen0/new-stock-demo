@@ -159,6 +159,9 @@ D:\new-stock
 - สร้าง backup แยกเวอร์ชันสำหรับ checkpoint `v2026-05-15-restore-barcode-width-checkpoint` (`7ec0e70`) ใน `version-backups/`
 - เพิ่ม confirm dialog แบบง่ายก่อนปิดใช้งานสินค้าในหน้า Product Database
 - ปรับข้อความ confirm dialog ให้ใส่รหัสสินค้าและชื่อสินค้า เช่น `ยืนยันปิดใช้งาน 0005 อาโมนิ ซิงค์ (ฟ้า) ใช่ไหม?`
+- ย่อความกว้างของช่อง filter dropdown ในหน้า Product Database ให้กะทัดรัดขึ้น
+- ปรับความกว้างช่อง filter dropdown ทุกหัวข้อในหน้า Product Database เป็น 110px
+- ล็อกความกว้าง dropdown filter ทุกหัวข้อในหน้า Product Database ที่ 110px จริง
 - เพิ่ม `AGENTS.md` เพื่อบันทึก workflow ประจำ repo เช่น อ่าน note ก่อนเริ่มงาน, update note หลังทำงาน, commit/push ตามคำสั่ง
 - Commit ล่าสุดที่ push ขึ้น GitHub แล้ว:
 
@@ -237,6 +240,9 @@ src/
 - 2026-05-15: สร้าง backup แยกเวอร์ชัน `version-backups/v2026-05-15-restore-barcode-width-checkpoint_7ec0e70` สำหรับ checkpoint ล่าสุด
 - 2026-05-15: เพิ่ม confirm dialog แบบง่ายก่อนปิดใช้งานสินค้าในหน้า Product Database
 - 2026-05-15: ปรับข้อความ confirm dialog ก่อนปิดใช้งานสินค้าให้แสดงรหัสและชื่อสินค้า
+- 2026-05-15: ย่อความกว้าง filter dropdown ในหน้า Product Database ให้กะทัดรัดขึ้น
+- 2026-05-15: ปรับความกว้าง filter dropdown ทุกหัวข้อในหน้า Product Database เป็น 110px
+- 2026-05-15: ล็อกความกว้าง dropdown filter ทุกหัวข้อในหน้า Product Database ที่ 110px จริง
 
 ## Session Update 2026-05-10
 
