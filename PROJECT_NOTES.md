@@ -162,6 +162,8 @@ D:\new-stock
 - ย่อความกว้างของช่อง filter dropdown ในหน้า Product Database ให้กะทัดรัดขึ้น
 - ปรับความกว้างช่อง filter dropdown ทุกหัวข้อในหน้า Product Database เป็น 110px
 - ล็อกความกว้าง dropdown filter ทุกหัวข้อในหน้า Product Database ที่ 110px จริง
+- เปลี่ยนคอลัมน์ `จัดการ` เป็นปุ่มเดียวเปิด dropdown เมนู `แก้ไข`, `log`, และ `ปิดใช้งาน`
+- ย่อปุ่ม `จัดการ` ในหน้า Product Database ให้เหลือไอคอนปากกาปุ่มเดียว
 - เพิ่ม `AGENTS.md` เพื่อบันทึก workflow ประจำ repo เช่น อ่าน note ก่อนเริ่มงาน, update note หลังทำงาน, commit/push ตามคำสั่ง
 - Commit ล่าสุดที่ push ขึ้น GitHub แล้ว:
 
@@ -243,6 +245,8 @@ src/
 - 2026-05-15: ย่อความกว้าง filter dropdown ในหน้า Product Database ให้กะทัดรัดขึ้น
 - 2026-05-15: ปรับความกว้าง filter dropdown ทุกหัวข้อในหน้า Product Database เป็น 110px
 - 2026-05-15: ล็อกความกว้าง dropdown filter ทุกหัวข้อในหน้า Product Database ที่ 110px จริง
+- 2026-05-15: เปลี่ยนคอลัมน์ `จัดการ` ในหน้า Product Database เป็น dropdown เมนูเดียว
+- 2026-05-15: ย่อปุ่ม `จัดการ` ในหน้า Product Database ให้เหลือไอคอนปากกาปุ่มเดียว
 
 ## Session Update 2026-05-10
 

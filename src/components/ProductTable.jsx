@@ -1,4 +1,5 @@
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Ban, Pencil, Search } from "lucide-react";
+import { AlertTriangle, Pencil, ArrowDown, ArrowUp, ArrowUpDown, Ban, Search } from "lucide-react";
+import { useState } from "react";
 import { formatDate, formatNumber, parseDate } from "../utils/formatters";
 import { getSupplierList } from "../utils/suppliers";
 import { StatusBadge } from "./StatusBadge";
@@ -74,6 +75,8 @@ function getStockAction(product) {
 }
 
 export function ProductTable({ onDisableProduct, onEditProduct, onSort, products, sortConfig }) {
+  const [openMenuCode, setOpenMenuCode] = useState(null);
+
   function renderSortHeader(key, label, helperText) {
     const isActive = sortConfig.key === key;
 
@@ -176,25 +179,48 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                   <span className={`action-badge ${actionTone}`}>{stockAction}</span>
                 </td>
                 <td>
-                  <div className="row-actions">
-                    <button
-                      aria-label={`แก้ไข ${product.name}`}
-                      className="icon-action"
-                      onClick={() => onEditProduct(product)}
-                      title="แก้ไข"
+                  <details className="manage-dropdown" open={openMenuCode === product.code}>
+                    <summary
+                      className="manage-button"
+                      aria-label={`จัดการ ${product.name}`}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setOpenMenuCode((current) => (current === product.code ? null : product.code));
+                      }}
                     >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      aria-label={`ปิดใช้งาน ${product.name}`}
-                      className="icon-action danger"
-                      disabled={product.status === "เลิกขาย"}
-                      onClick={() => onDisableProduct(product)}
-                      title="ปิดใช้งาน"
-                    >
-                      <Ban size={16} />
-                    </button>
-                  </div>
+                      <Pencil size={14} />
+                    </summary>
+
+                    <div className="manage-menu" role="menu" aria-label={`จัดการ ${product.name}`}>
+                      <button
+                        className="manage-menu-item"
+                        onClick={() => {
+                          onEditProduct(product);
+                          setOpenMenuCode(null);
+                        }}
+                        type="button"
+                      >
+                        <Pencil size={14} />
+                        <span>แก้ไข</span>
+                      </button>
+                      <button className="manage-menu-item" disabled type="button" title="ยังไม่พร้อมใช้งาน">
+                        <span className="manage-log-dot" />
+                        <span>log</span>
+                      </button>
+                      <button
+                        className="manage-menu-item danger"
+                        disabled={product.status === "เลิกขาย"}
+                        onClick={() => {
+                          onDisableProduct(product);
+                          setOpenMenuCode(null);
+                        }}
+                        type="button"
+                      >
+                        <Ban size={14} />
+                        <span>ปิดใช้งาน</span>
+                      </button>
+                    </div>
+                  </details>
                 </td>
               </tr>
             );

@@ -1047,7 +1047,42 @@ th.sticky-col {
 
 .row-actions {
   display: flex;
-  gap: 4px;
+  gap: 0;
+  position: relative;
+}
+
+.manage-button {
+  align-items: center;
+  background: #f3f6f9;
+  border: 1px solid #d6e0e8;
+  border-radius: 7px;
+  color: #365064;
+  display: inline-flex;
+  height: 25px;
+  justify-content: center;
+  padding: 0;
+  width: 25px;
+}
+
+.manage-button:hover:not(:disabled) {
+  background: #e7eef4;
+}
+
+.manage-dropdown {
+  display: inline-block;
+  position: relative;
+}
+
+.manage-dropdown > summary {
+  list-style: none;
+}
+
+.manage-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.manage-dropdown[open] .manage-button {
+  background: #e7eef4;
 }
 
 .icon-action {
@@ -1073,6 +1108,78 @@ th.sticky-col {
 .icon-action:disabled {
   cursor: not-allowed;
   opacity: 0.42;
+}
+
+.manage-menu {
+  background: #ffffff;
+  border: 1px solid #d6e0e8;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(18, 31, 44, 0.16);
+  gap: 2px;
+  min-width: 128px;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+}
+
+.manage-dropdown:not([open]) .manage-menu {
+  display: none;
+}
+
+.manage-dropdown[open] .manage-menu {
+  display: grid;
+}
+
+.manage-dropdown[open] .manage-menu {
+  animation: manage-menu-enter 120ms ease-out;
+}
+
+.manage-menu-item {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #243241;
+  display: flex;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 8px;
+  text-align: left;
+}
+
+.manage-menu-item:hover:not(:disabled) {
+  background: #eef3f7;
+}
+
+.manage-menu-item.danger {
+  color: #b42318;
+}
+
+.manage-menu-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.manage-log-dot {
+  background: #cbd5df;
+  border-radius: 999px;
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+}
+
+@keyframes manage-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .empty-state {
