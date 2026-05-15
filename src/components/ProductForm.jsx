@@ -1,5 +1,15 @@
 import { Check, X } from "lucide-react";
-import { memo } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
+
+function normalizeSupplierList(value) {
+  const items = Array.isArray(value)
+    ? value
+    : String(value || "")
+        .split(/\r?\n|,/g)
+        .map((item) => item.trim());
+
+  return Array.from(new Set(items.filter(Boolean)));
+}
 
 function ProductFormView({
   activeCategories,
@@ -14,6 +24,42 @@ function ProductFormView({
   statusOptions,
   taxOptions,
 }) {
+  const [supplierSelections, setSupplierSelections] = useState(() => []);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const initialSuppliers = normalizeSupplierList(formProduct.suppliersText || formProduct.supplier);
+    setSupplierSelections(initialSuppliers.length > 0 ? initialSuppliers : [""]);
+  }, [formProduct.supplier, formProduct.suppliersText, isOpen, editingCode]);
+
+  const supplierOptions = useMemo(() => {
+    return ["", ...Array.from(new Set([...activeSuppliers, ...supplierSelections].filter(Boolean)))];
+  }, [activeSuppliers, supplierSelections]);
+
+  function updateSupplierSelections(nextSelections) {
+    const cleanSelections = Array.from(new Set(nextSelections.map((item) => item.trim()).filter(Boolean)));
+    const finalSelections = cleanSelections.length > 0 ? cleanSelections : [""];
+
+    setSupplierSelections(finalSelections);
+    onUpdateValue("suppliersText", finalSelections.filter(Boolean).join("\n"));
+    onUpdateValue("supplier", finalSelections.filter(Boolean)[0] || "");
+  }
+
+  function updateSupplierAt(index, value) {
+    updateSupplierSelections(supplierSelections.map((item, currentIndex) => (currentIndex === index ? value : item)));
+  }
+
+  function addSupplierRow() {
+    setSupplierSelections((current) => [...current, ""]);
+  }
+
+  function removeSupplierRow(index) {
+    updateSupplierSelections(supplierSelections.filter((_, currentIndex) => currentIndex !== index));
+  }
+
   if (!isOpen) {
     return null;
   }
@@ -81,12 +127,37 @@ function ProductFormView({
         </label>
         <label>
           Supplier
-          <textarea
-            rows={3}
-            value={formProduct.suppliersText}
-            onChange={(event) => onUpdateValue("suppliersText", event.target.value)}
-            placeholder="ใส่ได้หลายบรรทัด หรือคั่นด้วยเครื่องหมาย ,"
-          />
+          <div className="supplier-picker">
+            {supplierSelections.map((selection, index) => (
+              <div className="supplier-row" key={`${index}-${selection || "empty"}`}>
+                <select
+                  value={selection}
+                  onChange={(event) => updateSupplierAt(index, event.target.value)}
+                >
+                  <option value="">เลือก supplier</option>
+                  {supplierOptions
+                    .filter((supplier) => supplier !== "")
+                    .map((supplier) => (
+                      <option key={supplier} value={supplier}>
+                        {supplier}
+                      </option>
+                    ))}
+                </select>
+                <button
+                  aria-label="ลบ supplier"
+                  className="supplier-row-remove"
+                  disabled={supplierSelections.length === 1}
+                  type="button"
+                  onClick={() => removeSupplierRow(index)}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
+            <button className="supplier-row-add" type="button" onClick={addSupplierRow}>
+              + เพิ่ม supplier
+            </button>
+          </div>
         </label>
         <label>
           ต้นทุน

@@ -705,3 +705,15 @@ src/
 ### Follow-up
 
 - ลดงานที่คำนวณต่อคีย์สโตรกในฟอร์ม master ด้วย `useDeferredValue` และทำ `memo` ให้ component ฟอร์มเพื่อลด rerender รอบข้าง
+
+## Session Update 2026-05-15 Supplier Multi Dropdown
+
+### Current status
+
+- เปลี่ยนช่อง `Supplier` ในฟอร์ม `เพิ่มสินค้า` / `แก้ไขสินค้า` จาก textarea เป็นชุด dropdown หลายช่อง
+- ผู้ใช้เลือก supplier จากรายการที่มีอยู่ และกดเพิ่มช่อง supplier เพิ่มได้ โดยไม่ต้องพิมพ์เอง
+
+### Next tasks
+
+- ตรวจดู UX ของการเพิ่ม/ลบ supplier หลายช่องว่าพอดีกับงานจริงหรือยัง
+- ถ้ารู้สึกมีขั้นตอนเกินไป ค่อยพิจารณาปรับเป็นรูปแบบอื่นในอนาคต เช่น chip picker หรือ searchable select

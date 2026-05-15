@@ -488,6 +488,51 @@ td span {
   resize: vertical;
 }
 
+.supplier-picker {
+  display: grid;
+  gap: 8px;
+}
+
+.supplier-row {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.supplier-row select {
+  flex: 1 1 auto;
+}
+
+.supplier-row-remove {
+  align-items: center;
+  background: #f3f6f9;
+  border: 1px solid #d9e2ea;
+  border-radius: 8px;
+  color: #5c6776;
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  min-height: 38px;
+  min-width: 38px;
+  padding: 0;
+}
+
+.supplier-row-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.supplier-row-add {
+  align-self: start;
+  background: #f2fbf9;
+  border: 1px solid #b9e7dd;
+  border-radius: 8px;
+  color: #0f766e;
+  font-weight: 800;
+  min-height: 38px;
+  padding: 0 12px;
+}
+
 .master-grid {
   display: grid;
   gap: 12px;
