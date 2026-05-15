@@ -1,5 +1,5 @@
 import { AlertTriangle, Pencil, ArrowDown, ArrowUp, ArrowUpDown, Ban, Search } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { formatDate, formatNumber, parseDate } from "../utils/formatters";
 import { getSupplierList } from "../utils/suppliers";
 import { StatusBadge } from "./StatusBadge";
@@ -74,7 +74,7 @@ function getStockAction(product) {
   return "เปิดสตอค";
 }
 
-export function ProductTable({ onDisableProduct, onEditProduct, onSort, products, sortConfig }) {
+function ProductTableView({ onDisableProduct, onEditProduct, onSort, products, sortConfig }) {
   const [openMenuCode, setOpenMenuCode] = useState(null);
 
   function renderSortHeader(key, label, helperText) {
@@ -237,3 +237,5 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
     </div>
   );
 }
+
+export const ProductTable = memo(ProductTableView);

@@ -677,3 +677,31 @@ src/
 
 - ตรวจดูว่า 6 คอลัมน์ยังใช้งานสบายและไม่บีบข้อความ label หรือ field จนเกินไป
 - ถ้าจำเป็น ค่อยปรับเฉพาะ field ที่ยาวมากให้กินพื้นที่มากขึ้นหรือวางเต็มแถวแทน
+
+## Session Update 2026-05-15 Product Form Split And Table Memo
+
+### Current status
+
+- แยกฟอร์ม `เพิ่มสินค้า` / `แก้ไขสินค้า` ออกเป็น component `ProductForm` แยกจากหน้า `ProductDatabasePage`
+- ทำ `ProductTable` เป็น `React.memo` และคง callback สำคัญให้เสถียรขึ้น เพื่อไม่ให้ตาราง rerender ทุกครั้งที่พิมพ์ในฟอร์ม
+
+### Next tasks
+
+- ทดสอบพิมพ์ในฟอร์มให้เร็วขึ้นแล้วดูว่าความหน่วงหายไปมากน้อยแค่ไหน
+- ถ้ายังหน่วงอยู่ ค่อยไล่ดูงานคำนวณในแต่ละแถวของตารางทีละจุด
+
+## Session Update 2026-05-15 Master Form Split
+
+### Current status
+
+- แยกฟอร์ม `สร้างหมวดหมู่`, `สร้างประเภทสินค้า`, และ `สร้าง Supplier` ออกเป็น component `ProductMasterForm`
+- ให้ฟอร์ม master เก็บ state การพิมพ์ไว้ในตัวเอง เพื่อไม่ลากหน้า `ProductDatabasePage` ทั้งก้อน rerender ทุกครั้งที่พิมพ์
+
+### Next tasks
+
+- ทดสอบพิมพ์ในฟอร์ม master ว่าอาการหน่วงลดลงชัดเจนหรือไม่
+- ถ้ายังมีจุดหน่วงในหน้าเดียวกัน ค่อยไล่แยกส่วนที่เหลือเป็น component ย่อยเพิ่ม
+
+### Follow-up
+
+- ลดงานที่คำนวณต่อคีย์สโตรกในฟอร์ม master ด้วย `useDeferredValue` และทำ `memo` ให้ component ฟอร์มเพื่อลด rerender รอบข้าง
