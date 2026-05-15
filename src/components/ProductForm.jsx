@@ -11,6 +11,13 @@ function normalizeSupplierList(value) {
   return Array.from(new Set(items.filter(Boolean)));
 }
 
+const productTypePlaceholder = "ยังไม่ได้เลือก";
+const categoryPlaceholder = "กรุณาเลือกหมวดหมู่";
+const taxPlaceholder = "ยังไม่ได้เลือก";
+const actionPlaceholder = "ยังไม่ได้เลือก";
+const statusPlaceholder = "ยังไม่ได้เลือก";
+const supplierPlaceholder = "เลือก Supplier";
+
 function ProductFormView({
   activeCategories,
   activeProductTypes,
@@ -21,6 +28,7 @@ function ProductFormView({
   onClose,
   onSubmit,
   onUpdateValue,
+  actionOptions,
   statusOptions,
   taxOptions,
 }) {
@@ -83,7 +91,7 @@ function ProductFormView({
         </label>
         <label>
           Barcode
-          <input required value={formProduct.barcode} onChange={(event) => onUpdateValue("barcode", event.target.value)} />
+          <input value={formProduct.barcode} onChange={(event) => onUpdateValue("barcode", event.target.value)} />
         </label>
         <label>
           ชื่อสินค้า
@@ -91,7 +99,8 @@ function ProductFormView({
         </label>
         <label>
           ประเภทสินค้า
-          <select required value={formProduct.productType} onChange={(event) => onUpdateValue("productType", event.target.value)}>
+          <select value={formProduct.productType} onChange={(event) => onUpdateValue("productType", event.target.value)}>
+            <option value="">{productTypePlaceholder}</option>
             {Array.from(new Set([...activeProductTypes, formProduct.productType].filter(Boolean)))
               .sort((first, second) => first.localeCompare(second, "th", { numeric: true, sensitivity: "base" }))
               .map((productType) => (
@@ -103,7 +112,8 @@ function ProductFormView({
         </label>
         <label>
           หมวดหมู่
-          <select required value={formProduct.category} onChange={(event) => onUpdateValue("category", event.target.value)}>
+          <select value={formProduct.category} onChange={(event) => onUpdateValue("category", event.target.value)}>
+            <option value="">{categoryPlaceholder}</option>
             {Array.from(new Set([...activeCategories, formProduct.category].filter(Boolean)))
               .sort((first, second) => first.localeCompare(second, "th", { numeric: true, sensitivity: "base" }))
               .map((category) => (
@@ -134,7 +144,7 @@ function ProductFormView({
                   value={selection}
                   onChange={(event) => updateSupplierAt(index, event.target.value)}
                 >
-                  <option value="">เลือก supplier</option>
+                  <option value="">{supplierPlaceholder}</option>
                   {supplierOptions
                     .filter((supplier) => supplier !== "")
                     .map((supplier) => (
@@ -164,8 +174,20 @@ function ProductFormView({
           <input min="0" step="0.01" type="number" value={formProduct.cost} onChange={(event) => onUpdateValue("cost", event.target.value)} />
         </label>
         <label>
+          Action
+          <select value={formProduct.stockAction} onChange={(event) => onUpdateValue("stockAction", event.target.value)}>
+            <option value="">{actionPlaceholder}</option>
+            {actionOptions.map((action) => (
+              <option key={action} value={action}>
+                {action}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
           ภาษี
           <select value={formProduct.tax} onChange={(event) => onUpdateValue("tax", event.target.value)}>
+            <option value="">{taxPlaceholder}</option>
             {taxOptions.map((tax) => (
               <option key={tax} value={tax}>
                 {tax}
@@ -179,7 +201,11 @@ function ProductFormView({
         </label>
         <label>
           วันหมดอายุ
-          <input value={formProduct.expiryDate} onChange={(event) => onUpdateValue("expiryDate", event.target.value)} />
+          <input
+            placeholder="00-00-00 (วัน-เดือน-คศ.)"
+            value={formProduct.expiryDate}
+            onChange={(event) => onUpdateValue("expiryDate", event.target.value)}
+          />
         </label>
         <label>
           ตำแหน่งจัดเก็บ
@@ -187,11 +213,16 @@ function ProductFormView({
         </label>
         <label>
           แท็ก / คำค้น
-          <input value={formProduct.tagsText} onChange={(event) => onUpdateValue("tagsText", event.target.value)} />
+          <input
+            required
+            value={formProduct.tagsText}
+            onChange={(event) => onUpdateValue("tagsText", event.target.value)}
+          />
         </label>
         <label>
           สถานะ
           <select value={formProduct.status} onChange={(event) => onUpdateValue("status", event.target.value)}>
+            <option value="">{statusPlaceholder}</option>
             {statusOptions.map((status) => (
               <option key={status} value={status}>
                 {status}

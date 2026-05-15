@@ -142,6 +142,26 @@ p {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
 }
 
+.product-form input:required:invalid,
+.product-form select:required:invalid,
+.product-form textarea:required:invalid,
+.master-form input:required:invalid,
+.master-form select:required:invalid,
+.master-form textarea:required:invalid {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.12);
+}
+
+.product-form input:required:invalid:focus,
+.product-form select:required:invalid:focus,
+.product-form textarea:required:invalid:focus,
+.master-form input:required:invalid:focus,
+.master-form select:required:invalid:focus,
+.master-form textarea:required:invalid:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
 .login-form button,
 .primary-action,
 .secondary-action {

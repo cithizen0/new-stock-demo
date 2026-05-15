@@ -25,11 +25,12 @@ const blankProduct = {
   supplier: "",
   suppliersText: "",
   cost: 0,
-  tax: "-",
+  tax: "",
   price: 0,
-  expiryDate: "-",
+  expiryDate: "",
   location: "",
-  status: "ขายอยู่",
+  status: "",
+  stockAction: "",
 };
 
 const defaultStatusFilter = "ทั้งหมดไม่รวมเลิกขาย";
@@ -317,21 +318,22 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
     setFormProduct({
       ...blankProduct,
       code: `P-${String(10001 + productItems.length).padStart(5, "0")}`,
-      productType: activeProductTypes[0] || "",
-      category: activeCategories[0] || "",
-      supplier: activeSuppliers[0] || "",
-      suppliersText: activeSuppliers[0] || "",
-      tax: "-",
-      tagsText: "",
     });
     setIsFormOpen(true);
-  }, [activeCategories, activeProductTypes, activeSuppliers, productItems.length]);
+  }, [productItems.length]);
 
   const openEditForm = useCallback((product) => {
     setEditingCode(product.code);
     setFormProduct({
       ...product,
-      tax: product.tax || "-",
+      barcode: product.barcode || "",
+      category: product.category || "",
+      productType: product.productType || "",
+      status: product.status || "",
+      tax: product.tax || "",
+      expiryDate: product.expiryDate || "",
+      supplier: product.supplier || "",
+      stockAction: product.stockAction || getProductAction(product),
       tagsText: (product.tags || []).join(", "),
       suppliersText: supplierListToText(product.suppliers ?? product.supplier),
     });
@@ -365,9 +367,25 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
   function prepareProductForSave(product) {
     const { suppliersText, tagsText, ...productData } = product;
     const suppliers = normalizeSupplierList(suppliersText);
+    const cleanValue = (value) =>
+      [
+        "ยังไม่ได้เลือก",
+        "กรุณาเลือกหมวดหมู่",
+        "เลือก Supplier",
+        "เลือก supplier",
+        "-",
+      ].includes(value)
+        ? ""
+        : value;
 
     return {
       ...productData,
+      category: cleanValue(productData.category),
+      productType: cleanValue(productData.productType),
+      status: cleanValue(productData.status),
+      tax: cleanValue(productData.tax),
+      expiryDate: cleanValue(productData.expiryDate),
+      stockAction: cleanValue(productData.stockAction),
       supplier: suppliers[0] || "",
       suppliers,
       tags: tagsText
@@ -516,6 +534,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
           onClose={closeForm}
           onSubmit={saveProduct}
           onUpdateValue={updateFormValue}
+          actionOptions={actionOptions}
           statusOptions={statusOptions}
           taxOptions={taxOptions}
         />
