@@ -34,6 +34,15 @@ const defaultStatusFilter = "ทั้งหมดไม่รวมเลิก
 const statusOptions = ["ขายอยู่", "Pre Order", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
 const statusFilterOptions = [defaultStatusFilter, "ทั้งหมด", ...statusOptions];
 const taxOptions = ["รวม VAT", "VAT บวกเพิ่ม", "ไม่มี VAT", "ปลอด VAT", "-"];
+const actionOptions = [
+  "เปิดสตอค",
+  "ตั้งสตอค",
+  "ปิดสตอค",
+  "พรีออเดอร์",
+  "ไม่ขาย",
+  "ยังไม่ได้เปิดสตอค",
+  "ตั้งสตอค sale",
+];
 const masterTypes = {
   productType: {
     label: "ประเภทสินค้า",
@@ -70,6 +79,26 @@ function compareExpiry(first, second) {
   }
 
   return firstDate.getTime() - secondDate.getTime();
+}
+
+function getProductAction(product) {
+  if (product.stockAction) {
+    return product.stockAction;
+  }
+
+  if (product.status === "เลิกขาย") {
+    return "ไม่ขาย";
+  }
+
+  if (product.status === "Pre Order") {
+    return "พรีออเดอร์";
+  }
+
+  if (product.stock <= 0) {
+    return "ตั้งสตอค";
+  }
+
+  return "เปิดสตอค";
 }
 
 function createMasterItems(items, field, getValues) {
@@ -153,6 +182,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
   const [selectedStockFilter, setSelectedStockFilter] = useState("ทั้งหมด");
   const [selectedStatus, setSelectedStatus] = useState(defaultStatusFilter);
   const [selectedTax, setSelectedTax] = useState("ทั้งหมด");
+  const [selectedAction, setSelectedAction] = useState("ทั้งหมด");
   const [sortConfig, setSortConfig] = useState({ direction: "asc", key: "code" });
   const [editingCode, setEditingCode] = useState(null);
   const [formProduct, setFormProduct] = useState(blankProduct);
@@ -186,6 +216,11 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
     [productItems]
   );
 
+  const actions = useMemo(
+    () => ["ทั้งหมด", ...Array.from(new Set(productItems.map((product) => getProductAction(product)))).sort(compareText)],
+    [productItems]
+  );
+
   const filteredProducts = useMemo(() => {
     const cleanQuery = query.trim().toLowerCase();
 
@@ -203,6 +238,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
         (selectedStatus === defaultStatusFilter && product.status !== "เลิกขาย") ||
         product.status === selectedStatus;
       const matchesTax = selectedTax === "ทั้งหมด" || (product.tax || "-") === selectedTax;
+      const matchesAction = selectedAction === "ทั้งหมด" || getProductAction(product) === selectedAction;
       const matchesQuery =
         !cleanQuery ||
         [
@@ -229,6 +265,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
         matchesStockFilter &&
         matchesStatus &&
         matchesTax &&
+        matchesAction &&
         matchesQuery
       );
     });
@@ -241,6 +278,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
     selectedStockFilter,
     selectedSupplier,
     selectedTax,
+    selectedAction,
   ]);
 
   const sortedProducts = useMemo(() => {
@@ -374,6 +412,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
       setSelectedStockFilter("ทั้งหมด");
       setSelectedStatus(defaultStatusFilter);
       setSelectedTax("ทั้งหมด");
+      setSelectedAction("ทั้งหมด");
     }
 
     if (savedSuppliers.length > 0) {
@@ -733,7 +772,9 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
                 selectedProductType === "ทั้งหมด" &&
                 selectedSupplier === "ทั้งหมด" &&
                 selectedStockFilter === "ทั้งหมด" &&
-                selectedStatus === defaultStatusFilter
+                selectedStatus === defaultStatusFilter &&
+                selectedTax === "ทั้งหมด" &&
+                selectedAction === "ทั้งหมด"
                   ? "tab active"
                   : "tab"
               }
@@ -744,6 +785,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
                 setSelectedStockFilter("ทั้งหมด");
                 setSelectedStatus(defaultStatusFilter);
                 setSelectedTax("ทั้งหมด");
+                setSelectedAction("ทั้งหมด");
               }}
             >
               ทั้งหมด
@@ -808,6 +850,17 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
               {taxes.map((tax) => (
                 <option key={tax} value={tax}>
                   {tax}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="filter-select">
+            Action
+            <select value={selectedAction} onChange={(event) => setSelectedAction(event.target.value)}>
+              {actions.map((action) => (
+                <option key={action} value={action}>
+                  {action}
                 </option>
               ))}
             </select>
