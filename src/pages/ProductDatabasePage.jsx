@@ -851,22 +851,22 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
           </label>
 
           <label className="filter-select">
-            ภาษี
-            <select value={selectedTax} onChange={(event) => setSelectedTax(event.target.value)}>
-              {taxes.map((tax) => (
-                <option key={tax} value={tax}>
-                  {tax}
+            Action
+            <select value={selectedAction} onChange={(event) => setSelectedAction(event.target.value)}>
+              {actions.map((action) => (
+                <option key={action} value={action}>
+                  {action}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="filter-select">
-            Action
-            <select value={selectedAction} onChange={(event) => setSelectedAction(event.target.value)}>
-              {actions.map((action) => (
-                <option key={action} value={action}>
-                  {action}
+            ภาษี
+            <select value={selectedTax} onChange={(event) => setSelectedTax(event.target.value)}>
+              {taxes.map((tax) => (
+                <option key={tax} value={tax}>
+                  {tax}
                 </option>
               ))}
             </select>

@@ -618,3 +618,15 @@ src/
 
 - Latest checkpoint version name: `Show product tags in database table` (`3c400df`).
 - Future checkpoints should always record the version name explicitly in notes and in the handoff reply.
+
+## Session Update 2026-05-15 Tax Filter To Far Right
+
+### Current status
+
+- ย้ายช่อง filter dropdown `ภาษี` ในหน้า `Product Database` ไปอยู่ขวาสุดของแถบ filter แล้ว
+- ลำดับ filter ตอนนี้จบที่ `ภาษี` เพื่อให้การจัดวางอ่านง่ายขึ้นเวลาสแกนแถบตัวกรอง
+
+### Next tasks
+
+- ตรวจดูระยะ spacing ของ filter row ทั้งแถบว่ามีช่องว่างพอดีหรือไม่
+- ถ้ามีการเพิ่ม filter ใหม่ในอนาคต ให้คงแนวคิดจัดเรียงจากข้อมูลหลักไปหาตัวเลือกเสริม
