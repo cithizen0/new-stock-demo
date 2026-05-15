@@ -98,17 +98,20 @@ function ProductFormView({
           <input required value={formProduct.name} onChange={(event) => onUpdateValue("name", event.target.value)} />
         </label>
         <label>
-          ประเภทสินค้า
-          <select value={formProduct.productType} onChange={(event) => onUpdateValue("productType", event.target.value)}>
-            <option value="">{productTypePlaceholder}</option>
-            {Array.from(new Set([...activeProductTypes, formProduct.productType].filter(Boolean)))
-              .sort((first, second) => first.localeCompare(second, "th", { numeric: true, sensitivity: "base" }))
-              .map((productType) => (
-                <option key={productType} value={productType}>
-                  {productType}
-                </option>
-              ))}
-          </select>
+          แท็ก / คำค้น
+          <input
+            required
+            value={formProduct.tagsText}
+            onChange={(event) => onUpdateValue("tagsText", event.target.value)}
+          />
+        </label>
+        <label>
+          คงเหลือ
+          <input min="0" type="number" value={formProduct.stock} onChange={(event) => onUpdateValue("stock", event.target.value)} />
+        </label>
+        <label>
+          หน่วยนับ
+          <input required value={formProduct.unit} onChange={(event) => onUpdateValue("unit", event.target.value)} />
         </label>
         <label>
           หมวดหมู่
@@ -124,12 +127,17 @@ function ProductFormView({
           </select>
         </label>
         <label>
-          หน่วยนับ
-          <input required value={formProduct.unit} onChange={(event) => onUpdateValue("unit", event.target.value)} />
-        </label>
-        <label>
-          คงเหลือ
-          <input min="0" type="number" value={formProduct.stock} onChange={(event) => onUpdateValue("stock", event.target.value)} />
+          ประเภทสินค้า
+          <select value={formProduct.productType} onChange={(event) => onUpdateValue("productType", event.target.value)}>
+            <option value="">{productTypePlaceholder}</option>
+            {Array.from(new Set([...activeProductTypes, formProduct.productType].filter(Boolean)))
+              .sort((first, second) => first.localeCompare(second, "th", { numeric: true, sensitivity: "base" }))
+              .map((productType) => (
+                <option key={productType} value={productType}>
+                  {productType}
+                </option>
+              ))}
+          </select>
         </label>
         <label>
           จุดเตือน
@@ -174,17 +182,6 @@ function ProductFormView({
           <input min="0" step="0.01" type="number" value={formProduct.cost} onChange={(event) => onUpdateValue("cost", event.target.value)} />
         </label>
         <label>
-          Action
-          <select value={formProduct.stockAction} onChange={(event) => onUpdateValue("stockAction", event.target.value)}>
-            <option value="">{actionPlaceholder}</option>
-            {actionOptions.map((action) => (
-              <option key={action} value={action}>
-                {action}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
           ภาษี
           <select value={formProduct.tax} onChange={(event) => onUpdateValue("tax", event.target.value)}>
             <option value="">{taxPlaceholder}</option>
@@ -212,20 +209,23 @@ function ProductFormView({
           <input value={formProduct.location} onChange={(event) => onUpdateValue("location", event.target.value)} />
         </label>
         <label>
-          แท็ก / คำค้น
-          <input
-            required
-            value={formProduct.tagsText}
-            onChange={(event) => onUpdateValue("tagsText", event.target.value)}
-          />
-        </label>
-        <label>
           สถานะ
           <select value={formProduct.status} onChange={(event) => onUpdateValue("status", event.target.value)}>
             <option value="">{statusPlaceholder}</option>
             {statusOptions.map((status) => (
               <option key={status} value={status}>
                 {status}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Action
+          <select value={formProduct.stockAction} onChange={(event) => onUpdateValue("stockAction", event.target.value)}>
+            <option value="">{actionPlaceholder}</option>
+            {actionOptions.map((action) => (
+              <option key={action} value={action}>
+                {action}
               </option>
             ))}
           </select>
