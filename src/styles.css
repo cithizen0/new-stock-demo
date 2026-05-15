@@ -745,7 +745,7 @@ td:nth-child(5) {
 
 th:nth-child(6),
 td:nth-child(6) {
-  width: 96px;
+  width: 74px;
 }
 
 th:nth-child(7),
@@ -777,7 +777,7 @@ td:nth-child(11) {
 
 th:nth-child(12),
 td:nth-child(12) {
-  width: 94px;
+  width: 82px;
 }
 
 th:nth-child(13),
@@ -1043,7 +1043,7 @@ th.sticky-col {
 
 .row-actions {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .icon-action {
@@ -1053,9 +1053,9 @@ th.sticky-col {
   border-radius: 7px;
   color: #365064;
   display: inline-flex;
-  height: 28px;
+  height: 25px;
   justify-content: center;
-  width: 28px;
+  width: 25px;
 }
 
 .icon-action:hover:not(:disabled) {
