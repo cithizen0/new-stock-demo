@@ -152,6 +152,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
   const [selectedSupplier, setSelectedSupplier] = useState("ทั้งหมด");
   const [selectedStockFilter, setSelectedStockFilter] = useState("ทั้งหมด");
   const [selectedStatus, setSelectedStatus] = useState(defaultStatusFilter);
+  const [selectedTax, setSelectedTax] = useState("ทั้งหมด");
   const [sortConfig, setSortConfig] = useState({ direction: "asc", key: "code" });
   const [editingCode, setEditingCode] = useState(null);
   const [formProduct, setFormProduct] = useState(blankProduct);
@@ -180,6 +181,11 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
 
   const suppliers = useMemo(() => ["ทั้งหมด", ...supplierItems.map((item) => item.name)], [supplierItems]);
 
+  const taxes = useMemo(
+    () => ["ทั้งหมด", ...Array.from(new Set(productItems.map((product) => product.tax || "-"))).sort(compareText)],
+    [productItems]
+  );
+
   const filteredProducts = useMemo(() => {
     const cleanQuery = query.trim().toLowerCase();
 
@@ -196,6 +202,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
         selectedStatus === "ทั้งหมด" ||
         (selectedStatus === defaultStatusFilter && product.status !== "เลิกขาย") ||
         product.status === selectedStatus;
+      const matchesTax = selectedTax === "ทั้งหมด" || (product.tax || "-") === selectedTax;
       const matchesQuery =
         !cleanQuery ||
         [
@@ -215,9 +222,26 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
           .toLowerCase()
           .includes(cleanQuery);
 
-      return matchesCategory && matchesProductType && matchesSupplier && matchesStockFilter && matchesStatus && matchesQuery;
+      return (
+        matchesCategory &&
+        matchesProductType &&
+        matchesSupplier &&
+        matchesStockFilter &&
+        matchesStatus &&
+        matchesTax &&
+        matchesQuery
+      );
     });
-  }, [productItems, query, selectedCategory, selectedProductType, selectedStatus, selectedStockFilter, selectedSupplier]);
+  }, [
+    productItems,
+    query,
+    selectedCategory,
+    selectedProductType,
+    selectedStatus,
+    selectedStockFilter,
+    selectedSupplier,
+    selectedTax,
+  ]);
 
   const sortedProducts = useMemo(() => {
     const sortedItems = [...filteredProducts].sort((first, second) => {
@@ -349,6 +373,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
       setSelectedSupplier("ทั้งหมด");
       setSelectedStockFilter("ทั้งหมด");
       setSelectedStatus(defaultStatusFilter);
+      setSelectedTax("ทั้งหมด");
     }
 
     if (savedSuppliers.length > 0) {
@@ -718,6 +743,7 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
                 setSelectedSupplier("ทั้งหมด");
                 setSelectedStockFilter("ทั้งหมด");
                 setSelectedStatus(defaultStatusFilter);
+                setSelectedTax("ทั้งหมด");
               }}
             >
               ทั้งหมด
@@ -771,6 +797,17 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
               {statusFilterOptions.map((status) => (
                 <option key={status} value={status}>
                   {status}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="filter-select">
+            ภาษี
+            <select value={selectedTax} onChange={(event) => setSelectedTax(event.target.value)}>
+              {taxes.map((tax) => (
+                <option key={tax} value={tax}>
+                  {tax}
                 </option>
               ))}
             </select>
