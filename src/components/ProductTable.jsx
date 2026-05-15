@@ -189,7 +189,7 @@ export function ProductTable({ onDisableProduct, onEditProduct, onSort, products
                       aria-label={`ปิดใช้งาน ${product.name}`}
                       className="icon-action danger"
                       disabled={product.status === "เลิกขาย"}
-                      onClick={() => onDisableProduct(product.code)}
+                      onClick={() => onDisableProduct(product)}
                       title="ปิดใช้งาน"
                     >
                       <Ban size={16} />

@@ -457,10 +457,16 @@ export function ProductDatabasePage({ productItems, setProductItems }) {
     closeMasterForm();
   }
 
-  function disableProduct(productCode) {
+  function disableProduct(product) {
+    const confirmed = window.confirm(`ยืนยันปิดใช้งาน ${product.code} ${product.name} ใช่ไหม?`);
+
+    if (!confirmed) {
+      return;
+    }
+
     setProductItems((current) =>
-      current.map((product) =>
-        product.code === productCode ? { ...product, status: "เลิกขาย", stockAction: "ไม่ขาย" } : product
+      current.map((item) =>
+        item.code === product.code ? { ...item, status: "เลิกขาย", stockAction: "ไม่ขาย" } : item
       )
     );
   }

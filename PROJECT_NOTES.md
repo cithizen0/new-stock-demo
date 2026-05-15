@@ -156,6 +156,9 @@ D:\new-stock
 - ย่อความกว้างคอลัมน์ `จุดเตือน` ในหน้า Product Database ให้พอดีขึ้น
 - ย่อความกว้างคอลัมน์ `จัดเก็บ` ในหน้า Product Database และลดขนาดปุ่มในคอลัมน์ `จัดการ`
 - คืนความกว้างคอลัมน์ `รหัส / Barcode` กลับไปขนาดเดิมหลังลองย่อแล้ว
+- สร้าง backup แยกเวอร์ชันสำหรับ checkpoint `v2026-05-15-restore-barcode-width-checkpoint` (`7ec0e70`) ใน `version-backups/`
+- เพิ่ม confirm dialog แบบง่ายก่อนปิดใช้งานสินค้าในหน้า Product Database
+- ปรับข้อความ confirm dialog ให้ใส่รหัสสินค้าและชื่อสินค้า เช่น `ยืนยันปิดใช้งาน 0005 อาโมนิ ซิงค์ (ฟ้า) ใช่ไหม?`
 - เพิ่ม `AGENTS.md` เพื่อบันทึก workflow ประจำ repo เช่น อ่าน note ก่อนเริ่มงาน, update note หลังทำงาน, commit/push ตามคำสั่ง
 - Commit ล่าสุดที่ push ขึ้น GitHub แล้ว:
 
@@ -231,6 +234,9 @@ src/
 - 2026-05-15: สร้าง backup แยกเวอร์ชัน `version-backups/v2026-05-15-action-filter-checkpoint_fa8aa1c` สำหรับ checkpoint ล่าสุด
 - 2026-05-15: ย่อความกว้างคอลัมน์ `จุดเตือน` ในหน้า Product Database ให้พอดีกับข้อมูลมากขึ้น
 - 2026-05-15: ย่อความกว้างคอลัมน์ `จัดเก็บ` พร้อมลดขนาดปุ่มในคอลัมน์ `จัดการ` ของหน้า Product Database และคืนคอลัมน์ `รหัส / Barcode` กลับขนาดเดิม
+- 2026-05-15: สร้าง backup แยกเวอร์ชัน `version-backups/v2026-05-15-restore-barcode-width-checkpoint_7ec0e70` สำหรับ checkpoint ล่าสุด
+- 2026-05-15: เพิ่ม confirm dialog แบบง่ายก่อนปิดใช้งานสินค้าในหน้า Product Database
+- 2026-05-15: ปรับข้อความ confirm dialog ก่อนปิดใช้งานสินค้าให้แสดงรหัสและชื่อสินค้า
 
 ## Session Update 2026-05-10
 
