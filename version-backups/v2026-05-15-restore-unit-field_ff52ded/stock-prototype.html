@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Small Stock Prototype</title>
+    <style>
+      :root {
+        font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+        background: #eef2f5;
+        color: #1c2430;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .login-screen {
+        align-items: center;
+        background: linear-gradient(120deg, #16595c, #2d4659);
+        display: flex;
+        min-height: 100vh;
+        padding: 28px;
+      }
+
+      .login-panel {
+        background: rgba(255, 255, 255, 0.97);
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 8px;
+        box-shadow: 0 22px 70px rgba(11, 28, 39, 0.32);
+        margin-left: clamp(0px, 8vw, 120px);
+        max-width: 460px;
+        padding: 34px;
+        width: 100%;
+      }
+
+      .login-brand,
+      .brand-mark,
+      .user-badge,
+      .panel-head,
+      .toolbar,
+      .stock {
+        align-items: center;
+        display: flex;
+      }
+
+      .login-brand {
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+
+      .box-icon {
+        align-items: center;
+        background: #dff5ef;
+        border-radius: 8px;
+        color: #0f766e;
+        display: inline-flex;
+        font-weight: 900;
+        height: 42px;
+        justify-content: center;
+        width: 42px;
+      }
+
+      .eyebrow {
+        color: #607080;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        margin: 0 0 5px;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      .login-brand h1,
+      .topbar h1 {
+        font-size: clamp(1.75rem, 4vw, 2.35rem);
+        line-height: 1.1;
+        margin-bottom: 0;
+      }
+
+      .login-form {
+        display: grid;
+        gap: 18px;
+      }
+
+      .login-form label {
+        color: #344154;
+        display: grid;
+        font-weight: 700;
+        gap: 8px;
+      }
+
+      .login-form input,
+      .search-box input {
+        border: 1px solid #cbd5df;
+        border-radius: 7px;
+        color: #1c2430;
+        outline: none;
+      }
+
+      .login-form input {
+        padding: 13px 14px;
+      }
+
+      .login-form input:focus,
+      .search-box:focus-within {
+        border-color: #0f766e;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      }
+
+      .login-form button,
+      .primary-action {
+        align-items: center;
+        background: #0f766e;
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        display: inline-flex;
+        font-weight: 800;
+        gap: 9px;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 18px;
+      }
+
+      .app-shell {
+        display: none;
+        grid-template-columns: 270px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        background: #17212f;
+        color: #eff6ff;
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        padding: 22px 16px;
+      }
+
+      .brand-mark {
+        gap: 12px;
+        padding: 6px 8px;
+      }
+
+      .brand-mark strong,
+      .brand-mark span,
+      .user-badge strong,
+      .user-badge span,
+      td strong,
+      td span {
+        display: block;
+      }
+
+      .brand-mark span {
+        color: #9fb3c8;
+        font-size: 0.85rem;
+      }
+
+      .menu-list {
+        display: grid;
+        gap: 7px;
+      }
+
+      .menu-item,
+      .logout-button {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        border-radius: 7px;
+        color: #cbd5e1;
+        display: flex;
+        gap: 10px;
+        min-height: 42px;
+        padding: 0 12px;
+        text-align: left;
+      }
+
+      .menu-item.active,
+      .menu-item:hover,
+      .logout-button:hover {
+        background: #243244;
+        color: #ffffff;
+      }
+
+      .logout-button {
+        margin-top: auto;
+      }
+
+      .workspace {
+        min-width: 0;
+        padding: 28px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .user-badge {
+        background: #ffffff;
+        border: 1px solid #d9e1ea;
+        border-radius: 8px;
+        gap: 10px;
+        padding: 9px 12px;
+      }
+
+      .avatar {
+        align-items: center;
+        background: #dff5ef;
+        border-radius: 999px;
+        color: #0f766e;
+        display: inline-flex;
+        font-weight: 800;
+        height: 38px;
+        justify-content: center;
+        width: 38px;
+      }
+
+      .user-badge span {
+        color: #657486;
+        font-size: 0.82rem;
+      }
+
+      .summary-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-bottom: 18px;
+      }
+
+      .metric-card,
+      .panel {
+        background: #ffffff;
+        border: 1px solid #d9e1ea;
+        border-radius: 8px;
+      }
+
+      .metric-card {
+        padding: 18px;
+      }
+
+      .metric-card span,
+      .metric-card small {
+        color: #667789;
+      }
+
+      .metric-card strong {
+        display: block;
+        font-size: 2rem;
+        line-height: 1.1;
+        margin: 8px 0 4px;
+      }
+
+      .metric-card.warning strong {
+        color: #b45309;
+      }
+
+      .panel {
+        overflow: hidden;
+      }
+
+      .panel-head {
+        gap: 18px;
+        justify-content: space-between;
+        padding: 20px;
+      }
+
+      .panel-head h2 {
+        margin-bottom: 4px;
+      }
+
+      .panel-head p {
+        color: #667789;
+        margin-bottom: 0;
+      }
+
+      .toolbar {
+        border-top: 1px solid #e4ebf1;
+        gap: 12px;
+        padding: 16px 20px;
+      }
+
+      .search-box {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid #cbd5df;
+        border-radius: 7px;
+        display: flex;
+        flex: 1 1 340px;
+        gap: 9px;
+        min-height: 44px;
+        padding: 0 12px;
+      }
+
+      .search-box input {
+        border: 0;
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .category-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .tab {
+        background: #f3f6f9;
+        border: 1px solid #d6e0e8;
+        border-radius: 999px;
+        color: #3b4a5c;
+        min-height: 38px;
+        padding: 0 13px;
+      }
+
+      .tab.active {
+        background: #163b3d;
+        border-color: #163b3d;
+        color: #ffffff;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        border-collapse: collapse;
+        min-width: 1180px;
+        width: 100%;
+      }
+
+      th,
+      td {
+        border-top: 1px solid #e4ebf1;
+        padding: 13px 14px;
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+
+      th {
+        background: #f7f9fb;
+        color: #526173;
+        font-size: 0.82rem;
+      }
+
+      td {
+        color: #263241;
+      }
+
+      .muted {
+        color: #718196;
+        font-size: 0.83rem;
+        margin-top: 3px;
+      }
+
+      .stock {
+        gap: 5px;
+        font-weight: 800;
+      }
+
+      .stock.low {
+        color: #b45309;
+      }
+
+      .status {
+        background: #eaf7f1;
+        border-radius: 999px;
+        color: #116149;
+        display: inline-block;
+        font-size: 0.84rem;
+        font-weight: 800;
+        padding: 5px 9px;
+      }
+
+      .empty-state {
+        align-items: center;
+        color: #607080;
+        display: none;
+        justify-items: center;
+        padding: 38px 20px;
+      }
+
+      @media (max-width: 940px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .menu-list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar,
+        .panel-head,
+        .toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .login-screen,
+        .workspace {
+          padding: 16px;
+        }
+
+        .login-panel {
+          margin-left: 0;
+          padding: 24px;
+        }
+
+        .menu-list {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="login-screen" id="loginScreen">
+      <section class="login-panel" aria-label="เข้าสู่ระบบ">
+        <div class="login-brand">
+          <span class="box-icon">ST</span>
+          <div>
+            <p class="eyebrow">Small Stock</p>
+            <h1>เข้าสู่ระบบคลังสินค้า</h1>
+          </div>
+        </div>
+
+        <form class="login-form" id="loginForm">
+          <label>
+            รหัสผู้ใช้
+            <input autocomplete="username" placeholder="เช่น admin" />
+          </label>
+          <label>
+            รหัสผ่าน
+            <input autocomplete="current-password" placeholder="กรอกรหัสผ่าน" type="password" />
+          </label>
+          <button type="submit">
+            <span>เข้าสู่ระบบ</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" aria-label="เมนูหลัก">
+        <div class="brand-mark">
+          <span class="box-icon">ST</span>
+          <div>
+            <strong>Small Stock</strong>
+            <span>LAN inventory</span>
+          </div>
+        </div>
+
+        <nav class="menu-list">
+          <button class="menu-item active"><span>ฐานข้อมูลสินค้า</span></button>
+          <button class="menu-item"><span>รับสินค้าเข้า</span></button>
+          <button class="menu-item"><span>เบิกสินค้าออก</span></button>
+          <button class="menu-item"><span>ประวัติ</span></button>
+          <button class="menu-item"><span>รายงาน</span></button>
+          <button class="menu-item"><span>ผู้ใช้งานและสิทธิ์</span></button>
+          <button class="menu-item"><span>ตั้งค่า</span></button>
+        </nav>
+
+        <button class="logout-button" id="logoutButton">
+          <span>ออกจากระบบ</span>
+        </button>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">หน้าหลัก</p>
+            <h1>ฐานข้อมูลสินค้า</h1>
+          </div>
+          <div class="user-badge">
+            <span class="avatar">AD</span>
+            <div>
+              <strong>Admin Demo</strong>
+              <span>คลังสินค้า / ผู้ดูแลระบบ</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="summary-grid" aria-label="สรุปสถานะสินค้า">
+          <article class="metric-card">
+            <span>จำนวนสินค้า</span>
+            <strong id="totalProducts">0</strong>
+            <small>รายการในระบบ</small>
+          </article>
+          <article class="metric-card warning">
+            <span>Stock ต่ำ</span>
+            <strong id="lowStockCount">0</strong>
+            <small>ต้องตรวจสอบ</small>
+          </article>
+          <article class="metric-card">
+            <span>มูลค่าคงเหลือ</span>
+            <strong id="stockValue">฿0</strong>
+            <small>ตามต้นทุนตัวอย่าง</small>
+          </article>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>รายการสินค้า</h2>
+              <p>ค้นหาได้จากชื่อสินค้า รหัสสินค้า barcode หมวดหมู่ supplier หรือตำแหน่งจัดเก็บ</p>
+            </div>
+            <button class="primary-action" id="focusSearch">
+              <span>สแกน / ค้นหา</span>
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <label class="search-box">
+              <span>ค้นหา</span>
+              <input id="searchInput" placeholder="ยิง barcode หรือพิมพ์ค้นหา..." />
+            </label>
+
+            <div class="category-tabs" aria-label="เลือกหมวดหมู่" id="categoryTabs"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัส / Barcode</th>
+                  <th>สินค้า</th>
+                  <th>หมวดหมู่</th>
+                  <th>คงเหลือ</th>
+                  <th>จุดเตือน</th>
+                  <th>Supplier</th>
+                  <th>ต้นทุน</th>
+                  <th>ราคาขาย</th>
+                  <th>หมดอายุ</th>
+                  <th>จัดเก็บ</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="productRows"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState">
+              <p>ไม่พบสินค้าที่ตรงกับคำค้นหา</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const products = [
+        {
+          code: "P-10001",
+          barcode: "8851001000012",
+          category: "เครื่องดื่ม",
+          brand: "FreshCo",
+          name: "น้ำดื่ม 600 ml",
+          stock: 84,
+          unit: "ขวด",
+          reorderPoint: 30,
+          supplier: "บริษัท สยามซัพพลาย จำกัด",
+          cost: 4.2,
+          price: 7,
+          expiryDate: "2026-10-12",
+          location: "A1-01",
+          status: "ขายอยู่",
+        },
+        {
+          code: "P-10002",
+          barcode: "8851001000029",
+          category: "วัตถุดิบ",
+          brand: "BakePro",
+          name: "แป้งอเนกประสงค์ 1 kg",
+          stock: 12,
+          unit: "ถุง",
+          reorderPoint: 20,
+          supplier: "ห้างหุ้นส่วน เบเกอรี่ซัพพลาย",
+          cost: 31,
+          price: 45,
+          expiryDate: "2026-08-04",
+          location: "B2-04",
+          status: "วัตถุดิบ",
+        },
+        {
+          code: "P-10003",
+          barcode: "8851001000036",
+          category: "ของแถม",
+          brand: "Promo",
+          name: "แก้วพลาสติกโลโก้ร้าน",
+          stock: 320,
+          unit: "ใบ",
+          reorderPoint: 80,
+          supplier: "Print House",
+          cost: 2.5,
+          price: 0,
+          expiryDate: "-",
+          location: "C1-02",
+          status: "ของแถม",
+        },
+        {
+          code: "P-10004",
+          barcode: "8851001000043",
+          category: "สินค้าแห้ง",
+          brand: "Golden Jar",
+          name: "น้ำผึ้ง 250 g",
+          stock: 6,
+          unit: "ขวด",
+          reorderPoint: 12,
+          supplier: "ไร่น้ำผึ้งภาคเหนือ",
+          cost: 78,
+          price: 115,
+          expiryDate: "2026-06-18",
+          location: "A3-05",
+          status: "ขายอยู่",
+        },
+      ];
+
+      const state = {
+        query: "",
+        category: "ทั้งหมด",
+      };
+
+      const loginScreen = document.getElementById("loginScreen");
+      const appShell = document.getElementById("appShell");
+      const searchInput = document.getElementById("searchInput");
+      const productRows = document.getElementById("productRows");
+      const categoryTabs = document.getElementById("categoryTabs");
+      const emptyState = document.getElementById("emptyState");
+
+      document.getElementById("loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        loginScreen.style.display = "none";
+        appShell.style.display = "grid";
+        searchInput.focus();
+      });
+
+      document.getElementById("logoutButton").addEventListener("click", () => {
+        appShell.style.display = "none";
+        loginScreen.style.display = "flex";
+      });
+
+      document.getElementById("focusSearch").addEventListener("click", () => {
+        searchInput.focus();
+      });
+
+      searchInput.addEventListener("input", (event) => {
+        state.query = event.target.value;
+        renderProducts();
+      });
+
+      function renderCategories() {
+        const categories = ["ทั้งหมด", ...new Set(products.map((product) => product.category))];
+        categoryTabs.innerHTML = categories
+          .map(
+            (category) =>
+              `<button class="tab ${category === state.category ? "active" : ""}" data-category="${category}">${category}</button>`
+          )
+          .join("");
+
+        categoryTabs.querySelectorAll("button").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.category = button.dataset.category;
+            renderCategories();
+            renderProducts();
+          });
+        });
+      }
+
+      function renderProducts() {
+        const cleanQuery = state.query.trim().toLowerCase();
+        const filteredProducts = products.filter((product) => {
+          const matchesCategory =
+            state.category === "ทั้งหมด" || product.category === state.category;
+          const matchesQuery =
+            !cleanQuery ||
+            [
+              product.code,
+              product.barcode,
+              product.category,
+              product.brand,
+              product.name,
+              product.supplier,
+              product.location,
+              product.status,
+            ]
+              .join(" ")
+              .toLowerCase()
+              .includes(cleanQuery);
+
+          return matchesCategory && matchesQuery;
+        });
+
+        productRows.innerHTML = filteredProducts
+          .map((product) => {
+            const isLowStock = product.stock <= product.reorderPoint;
+            return `
+              <tr>
+                <td><strong>${product.code}</strong><span class="muted">${product.barcode}</span></td>
+                <td><strong>${product.name}</strong><span class="muted">${product.brand}</span></td>
+                <td>${product.category}</td>
+                <td><span class="stock ${isLowStock ? "low" : ""}">${isLowStock ? "เตือน " : ""}${product.stock} ${product.unit}</span></td>
+                <td>${product.reorderPoint} ${product.unit}</td>
+                <td>${product.supplier}</td>
+                <td>${formatCurrency(product.cost)}</td>
+                <td>${formatCurrency(product.price)}</td>
+                <td>${product.expiryDate}</td>
+                <td>${product.location}</td>
+                <td><span class="status">${product.status}</span></td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        emptyState.style.display = filteredProducts.length ? "none" : "grid";
+      }
+
+      function renderSummary() {
+        const lowStockCount = products.filter(
+          (product) => product.stock <= product.reorderPoint
+        ).length;
+        const stockValue = products.reduce(
+          (total, product) => total + product.stock * product.cost,
+          0
+        );
+
+        document.getElementById("totalProducts").textContent = products.length;
+        document.getElementById("lowStockCount").textContent = lowStockCount;
+        document.getElementById("stockValue").textContent = formatCurrency(stockValue);
+      }
+
+      function formatCurrency(value) {
+        return new Intl.NumberFormat("th-TH", {
+          style: "currency",
+          currency: "THB",
+          maximumFractionDigits: 0,
+        }).format(value);
+      }
+
+      renderSummary();
+      renderCategories();
+      renderProducts();
+    </script>
+  </body>
+</html>
