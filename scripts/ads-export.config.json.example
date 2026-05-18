@@ -1,0 +1,13 @@
+{
+  "userDataDir": ".shopee-profile",
+  "outputDir": "exports/ads-export",
+  "startUrl": "https://seller.shopee.co.th/",
+  "reportUrl": "",
+  "waitForManualLogin": true,
+  "selectors": {
+    "dateRangeButton": "",
+    "dayPresetOption": "",
+    "applyButton": "",
+    "exportButton": ""
+  }
+}

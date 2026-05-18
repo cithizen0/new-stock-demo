@@ -1,6 +1,6 @@
 # Project Notes
 
-อัปเดตล่าสุด: 2026-05-10
+อัปเดตล่าสุด: 2026-05-18
 
 ## เป้าหมายโปรเจกต์
 
@@ -51,6 +51,7 @@
 - เพิ่มการแสดง stock ต่ำ
 - ย้ายโปรเจกต์จาก Google Drive มาที่ local folder
 - ตั้ง Git repo และ push ขึ้น GitHub private repo แล้ว
+- วางโครงสคริปต์ `Ads Export` สำหรับใช้ Playwright เปิด Shopee แล้วกด export ไฟล์รายงานออกมาก่อน
 
 ## ไฟล์สำคัญ
 
@@ -128,6 +129,7 @@ D:\new-stock
 - ขั้นถัดไปของตัวแอปคือปรับรายละเอียดหน้าฐานข้อมูลสินค้า
 - หลังจากนั้นค่อยทำหน้า รับสินค้าเข้า และ เบิกสินค้าออก
 - ต่อไปควรเพิ่มระบบ user/role และ database จริง
+- ถ้าจะเดินต่อเรื่อง Ads Export ให้เติม selector และ URL ของหน้ารายงานจริงใน `scripts/ads-export.config.json`
 
 ## Current Status
 
@@ -171,6 +173,8 @@ D:\new-stock
 6ed00e6 Update project notes after checkpoint
 ```
 
+- เริ่มวางโครง automation สำหรับ Ads Export โดยแยกสคริปต์ใน `scripts/`
+
 โครงสร้าง frontend ล่าสุด:
 
 ```text
@@ -201,6 +205,7 @@ src/
 - ทำหน้า เบิกสินค้าออก
 - ทำหน้า ประวัติ และ รายงาน
 - วางแผน database จริงและ user/role
+- เติม selector ของ Shopee Ads report แล้วทดสอบ export ไฟล์ออกมาได้จริงจาก browser automation
 
 ## Decisions
 
@@ -211,6 +216,7 @@ src/
 - ยังใช้ mock data ใน frontend ก่อน เพื่อปรับ flow และหน้าจอให้ชัด ก่อนต่อ database จริง
 - แยกข้อมูลสินค้า mock ออกจาก `main.jsx` แล้ว เพื่อให้อนาคตเปลี่ยนไปดึงจาก database/API ได้ง่าย
 - จอเล็กควรเน้นคอลัมน์หลักก่อน ได้แก่ รหัสสินค้า, ชื่อสินค้า, คงเหลือ และสถานะ ส่วนคอลัมน์รองค่อยซ่อนตามพื้นที่
+- สำหรับ Ads Export ใช้ browser automation เป็นโครงแรก เพราะตอนนี้ยังไม่ได้ยืนยัน public API สำหรับ export รายวัน
 
 ## Change Log
 
@@ -247,6 +253,7 @@ src/
 - 2026-05-15: ล็อกความกว้าง dropdown filter ทุกหัวข้อในหน้า Product Database ที่ 110px จริง
 - 2026-05-15: เปลี่ยนคอลัมน์ `จัดการ` ในหน้า Product Database เป็น dropdown เมนูเดียว
 - 2026-05-15: ย่อปุ่ม `จัดการ` ในหน้า Product Database ให้เหลือไอคอนปากกาปุ่มเดียว
+- 2026-05-18: วางโครง `Ads Export` ด้วย Playwright สำหรับเปิดหน้า report แล้วกด export ไฟล์ออกมาก่อน
 
 ## Session Update 2026-05-10
 

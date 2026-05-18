@@ -56,3 +56,13 @@ D:\new-stock
 ```
 
 แล้วค่อย sync/backup เฉพาะ source code หรือใช้ Git แทนการให้ Google Drive sync `node_modules`
+
+## Ads Export
+
+มีโครงสคริปต์เริ่มต้นสำหรับเปิด Shopee ด้วย Playwright แล้วกด export รายงานออกมาไว้ใน `scripts/`
+
+อ่านวิธีใช้ได้ที่:
+
+```text
+scripts/README-ads-export.md
+```
