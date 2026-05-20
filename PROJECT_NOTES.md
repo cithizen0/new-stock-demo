@@ -899,3 +899,14 @@ src/
 ### Follow-up 2026-05-20
 
 - Moved the `ลำดับ` column into the optional column set so users can toggle it on or off.
+
+## Session Update 2026-05-20 Commit And Backup
+
+### Current status
+
+- Created checkpoint commit `399e470` for stock monitor notes and column preferences.
+- Created version backup at `version-backups/v2026-05-20-stock-monitor-notes-columns_399e470/snapshot.zip`.
+
+### Change log
+
+- 2026-05-20: Saved the stock monitor notes and column preference checkpoint.
