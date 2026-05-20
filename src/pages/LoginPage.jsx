@@ -1,6 +1,9 @@
 import { Boxes, LogIn } from "lucide-react";
+import { useState } from "react";
 
 export function LoginPage({ onLogin }) {
+  const [username, setUsername] = useState("");
+
   return (
     <main className="login-screen">
       <section className="login-panel" aria-label="เข้าสู่ระบบ">
@@ -16,12 +19,17 @@ export function LoginPage({ onLogin }) {
           className="login-form"
           onSubmit={(event) => {
             event.preventDefault();
-            onLogin();
+            onLogin(username.trim() || "default");
           }}
         >
           <label>
             รหัสผู้ใช้
-            <input autoComplete="username" placeholder="เช่น admin" />
+            <input
+              autoComplete="username"
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="เช่น admin"
+              value={username}
+            />
           </label>
           <label>
             รหัสผ่าน

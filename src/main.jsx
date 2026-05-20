@@ -8,6 +8,7 @@ import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProductDatabasePage } from "./pages/ProductDatabasePage";
 import { StockReceivePage } from "./pages/StockReceivePage";
 import { StockMonitorPage } from "./pages/StockMonitorPage";
+import { seedSkuNotes, useSkuNotesStore } from "./data/skuNotes";
 import "./styles.css";
 
 const placeholderPages = {
@@ -22,10 +23,19 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [activePage, setActivePage] = useState("products");
+  const [currentUserKey, setCurrentUserKey] = useState("default");
   const productStore = useProductStore(products);
+  const noteStore = useSkuNotesStore(seedSkuNotes);
 
   if (!isLoggedIn) {
-    return <LoginPage onLogin={() => setIsLoggedIn(true)} />;
+    return (
+      <LoginPage
+        onLogin={(userKey) => {
+          setCurrentUserKey(userKey || "default");
+          setIsLoggedIn(true);
+        }}
+      />
+    );
   }
 
   function renderActivePage() {
@@ -34,7 +44,13 @@ function App() {
     }
 
     if (activePage === "monitor") {
-      return <StockMonitorPage productItems={productStore.products} />;
+      return (
+        <StockMonitorPage
+          noteStore={noteStore}
+          productItems={productStore.products}
+          userKey={currentUserKey}
+        />
+      );
     }
 
     if (activePage === "receive") {

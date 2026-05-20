@@ -848,3 +848,54 @@ src/
 
 - ¬—ß‰¡Ë∑” database ®√‘ßµÕππ’È
 - „™È product store layer ‡ªÁπ –æ“π√–À«Ë“ß UI °—∫ data model °ËÕπ
+
+## Session Update 2026-05-20 Stock Monitor Notes Drawer
+
+### Current status
+
+- Added a separate `src/data/skuNotes.js` store for operational notes.
+- Added a note button and badge to each SKU row in Stock Monitor.
+- Added a responsive right-side note drawer with add-note and history views.
+- `npm run build` passes.
+
+### Next tasks
+
+- Add filters for active vs resolved note history if needed.
+- Move `sku_notes` into a real backend table when the database layer is ready.
+
+### Decisions
+
+- Keep note data separate from product master data.
+- Keep the main table clean and put note management in the drawer.
+
+### Change log
+
+- 2026-05-20: Added SKU notes drawer and history flow to Stock Monitor.
+
+## Session Update 2026-05-20 Stock Monitor Column Preferences
+
+### Current status
+
+- Added per-user Stock Monitor column preferences stored in `localStorage`.
+- Added a column settings button and checkbox panel in the Stock Monitor header.
+- Kept core columns fixed and let users toggle the optional columns.
+- Login now captures a username so preferences can be separated by user key.
+- `npm run build` passes.
+
+### Next tasks
+
+- Add a small "reset to default" or "show only essentials" shortcut if the team wants faster setup.
+- Move the preference storage to backend/user profile storage when real users are available.
+
+### Decisions
+
+- Keep code, product name, and stock visible at all times for usability.
+- Store the preference locally for now instead of waiting for a database.
+
+### Change log
+
+- 2026-05-20: Added Stock Monitor column preference controls and per-user persistence.
+
+### Follow-up 2026-05-20
+
+- Moved the `‡∏•‡∏≥‡∏î‡∏±‡∏ö` column into the optional column set so users can toggle it on or off.
