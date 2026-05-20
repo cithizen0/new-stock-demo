@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Sidebar } from "./components/Sidebar";
 import { productsWithSuppliersAndTags as products } from "./data/products";
+import { useProductStore } from "./data/productStore";
 import { LoginPage } from "./pages/LoginPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProductDatabasePage } from "./pages/ProductDatabasePage";
@@ -21,7 +22,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [activePage, setActivePage] = useState("products");
-  const [productItems, setProductItems] = useState(products);
+  const productStore = useProductStore(products);
 
   if (!isLoggedIn) {
     return <LoginPage onLogin={() => setIsLoggedIn(true)} />;
@@ -29,11 +30,11 @@ function App() {
 
   function renderActivePage() {
     if (activePage === "products") {
-      return <ProductDatabasePage productItems={productItems} setProductItems={setProductItems} />;
+      return <ProductDatabasePage productStore={productStore} />;
     }
 
     if (activePage === "monitor") {
-      return <StockMonitorPage productItems={productItems} />;
+      return <StockMonitorPage productItems={productStore.products} />;
     }
 
     if (activePage === "receive") {

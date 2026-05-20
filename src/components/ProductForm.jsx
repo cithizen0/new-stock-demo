@@ -31,6 +31,7 @@ function ProductFormView({
   actionOptions,
   statusOptions,
   taxOptions,
+  stockReadOnly = false,
 }) {
   const [supplierSelections, setSupplierSelections] = useState(() => []);
 
@@ -107,7 +108,13 @@ function ProductFormView({
         </label>
         <label>
           คงเหลือ
-          <input min="0" type="number" value={formProduct.stock} onChange={(event) => onUpdateValue("stock", event.target.value)} />
+          <input
+            min="0"
+            readOnly={stockReadOnly}
+            type="number"
+            value={formProduct.stock}
+            onChange={(event) => onUpdateValue("stock", event.target.value)}
+          />
         </label>
         <label>
           หน่วยนับ
