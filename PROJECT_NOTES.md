@@ -932,3 +932,28 @@ src/
 ### Change log
 
 - 2026-05-22: Fixed Stock Monitor header/body column alignment when toggling optional columns.
+## Session Update 2026-05-22 Supplier Popover Checkpoint
+
+### Current status
+
+- Refined the Supplier column display in Product Database to show `1-3` suppliers inline, and `4+` suppliers as `2` names plus a clickable `+N` badge.
+- Changed the Supplier popover to show full supplier names without truncating them with `...`.
+- `npm run build` passes after the change.
+
+### Next tasks
+
+- Verify the Supplier popover in the browser on a few long-name SKUs.
+- If needed, tighten the popover width or positioning for very narrow table layouts.
+
+### Decisions
+
+- Keep the table column width unchanged and surface overflow through the `+N` badge plus popover.
+- Show full supplier names in the popover instead of truncating them.
+
+### Change log
+
+- 2026-05-22: Added Supplier popover behavior and full-name display for hidden suppliers.
+
+### Checkpoint Note
+
+- Latest checkpoint commit: `14f8f0b`.
