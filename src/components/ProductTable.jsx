@@ -1,5 +1,5 @@
 import { AlertTriangle, Pencil, ArrowDown, ArrowUp, ArrowUpDown, Ban, Search } from "lucide-react";
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { formatDate, formatNumber, parseDate } from "../utils/formatters";
 import { getSupplierList } from "../utils/suppliers";
 import { StatusBadge } from "./StatusBadge";
@@ -74,8 +74,27 @@ function getStockAction(product) {
   return "เปิดสตอค";
 }
 
-function ProductTableView({ onDisableProduct, onEditProduct, onSort, products, sortConfig }) {
+function ProductTableView({ editingCode, onDisableProduct, onEditProduct, onSort, products, sortConfig }) {
   const [openMenuCode, setOpenMenuCode] = useState(null);
+  const [openSupplierCode, setOpenSupplierCode] = useState(null);
+
+  useEffect(() => {
+    function handlePointerDown(event) {
+      if (!openSupplierCode) {
+        return;
+      }
+
+      if (!event.target.closest(`[data-supplier-code="${openSupplierCode}"]`)) {
+        setOpenSupplierCode(null);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [openSupplierCode]);
 
   function renderSortHeader(key, label, helperText) {
     const isActive = sortConfig.key === key;
@@ -125,14 +144,22 @@ function ProductTableView({ onDisableProduct, onEditProduct, onSort, products, s
             const stockAction = getStockAction(product);
             const actionTone = actionToneMap[stockAction] || "open";
             const tagsLine = product.tags?.length > 0 ? product.tags.join(", ") : "";
+            const supplierList = getSupplierList(product);
+            const visibleSupplierCount = supplierList.length <= 3 ? supplierList.length : 2;
+            const visibleSupplierList = supplierList.slice(0, visibleSupplierCount);
+            const hiddenSupplierList = supplierList.slice(visibleSupplierCount);
+            const hiddenSupplierCount = hiddenSupplierList.length;
+            const isSupplierPopoverOpen = openSupplierCode === product.code;
             return (
-              <tr key={product.code}>
+              <tr className={editingCode === product.code ? "product-row-editing" : ""} key={product.code}>
                 <td className="sticky-col sticky-code">
-                  <strong>{product.code}</strong>
+                  <strong className="product-code-text">{product.code}</strong>
                   <span className="muted">{product.barcode}</span>
                 </td>
                 <td className="sticky-col sticky-product">
-                  <strong>{product.name}</strong>
+                  <strong className="product-name-text" title={product.name}>
+                    {product.name}
+                  </strong>
                   {tagsLine && (
                     <span className="muted tag-line" title={tagsLine}>
                       {tagsLine}
@@ -140,7 +167,7 @@ function ProductTableView({ onDisableProduct, onEditProduct, onSort, products, s
                   )}
                 </td>
                 <td className="sticky-col sticky-stock">
-                  <span className={isLowStock ? "stock low" : "stock"}>
+                  <span className={isLowStock ? "stock product-stock-text low" : "stock product-stock-text"}>
                     {isLowStock && <AlertTriangle size={15} />}
                     {product.stock} {product.unit}
                   </span>
@@ -150,15 +177,42 @@ function ProductTableView({ onDisableProduct, onEditProduct, onSort, products, s
                 <td>
                   {product.reorderPoint}
                 </td>
-                <td className="supplier-cell">
+                <td className="supplier-cell" data-supplier-code={product.code}>
                   <div className="supplier-list">
-                    {getSupplierList(product)
-                      .slice(0, 3)
+                    {visibleSupplierList
                       .map((supplier) => (
                         <span className="supplier-line" key={supplier} title={supplier}>
                           {supplier}
                         </span>
                       ))}
+                    {hiddenSupplierCount > 0 && (
+                      <>
+                        <button
+                          aria-expanded={isSupplierPopoverOpen}
+                          aria-haspopup="dialog"
+                          className="supplier-more supplier-more-button"
+                          onClick={() =>
+                            setOpenSupplierCode((current) => (current === product.code ? null : product.code))
+                          }
+                          type="button"
+                        >
+                        +{hiddenSupplierCount}
+                        </button>
+
+                        {isSupplierPopoverOpen && (
+                          <div className="supplier-popover" role="dialog" aria-label="supplier ที่ซ่อนอยู่">
+                            <strong>Supplier ที่ซ่อนอยู่</strong>
+                            <div className="supplier-popover-list">
+                              {hiddenSupplierList.map((supplier) => (
+                                <span className="supplier-popover-item" key={supplier} title={supplier}>
+                                  {supplier}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
                 </td>
                 <td>{formatNumber(product.cost, 2)}</td>

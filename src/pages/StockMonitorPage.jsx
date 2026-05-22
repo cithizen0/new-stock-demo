@@ -309,12 +309,13 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   );
   const visibleOrderColumn = visibleOptionalColumns.find((column) => column.key === "order") || null;
   const visibleDetailColumns = visibleOptionalColumns.filter((column) => column.key !== "order");
+  const visibleTableOptionalColumns = visibleDetailColumns;
 
   const monitorTableMinWidth = useMemo(() => {
     const fixedWidth = 170 + 260 + 112 + 138;
-    const optionalWidth = visibleOptionalColumns.reduce((sum, column) => sum + column.width, 0);
+    const optionalWidth = visibleTableOptionalColumns.reduce((sum, column) => sum + column.width, 0);
     return fixedWidth + optionalWidth;
-  }, [visibleOptionalColumns]);
+  }, [visibleTableOptionalColumns]);
 
   useEffect(() => {
     if (selectedNoteSku && !groupProducts.some((product) => product.code === selectedNoteSku)) {
@@ -588,7 +589,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                       <th className="monitor-fixed-th" style={{ width: 112 }}>
                         คงเหลือ
                       </th>
-                      {visibleOptionalColumns.map((column) => (
+                      {visibleTableOptionalColumns.map((column) => (
                         <th key={column.key} style={{ width: column.width }}>
                           {column.label}
                         </th>
@@ -623,7 +624,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                               {product.stock} {product.unit}
                             </span>
                           </td>
-                          {visibleDetailColumns.map((column) => (
+                          {visibleTableOptionalColumns.map((column) => (
                             <td key={column.key} style={{ width: column.width }}>
                               {column.render(product, renderContext)}
                             </td>

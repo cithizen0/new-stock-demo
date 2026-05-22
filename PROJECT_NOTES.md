@@ -910,3 +910,25 @@ src/
 ### Change log
 
 - 2026-05-20: Saved the stock monitor notes and column preference checkpoint.
+
+## Session Update 2026-05-22 Stock Monitor Column Alignment Fix
+
+### Current status
+
+- Fixed the Stock Monitor table so the selected optional columns render in the same order in both the header and the body.
+- Kept the `ลำดับ` column as a separate optional first column, but excluded it from the repeated optional-column map to avoid duplicated or misaligned headers.
+- `npm run build` passes after the change.
+
+### Next tasks
+
+- Open Stock Monitor in the browser and verify the column chooser visually with a few different combinations.
+- If needed, continue tightening the table spacing for narrow screens after the alignment is confirmed.
+
+### Decisions
+
+- Use one shared filtered optional-column list for the table header, body, and width calculation.
+- Keep the column chooser behavior unchanged apart from fixing the rendering order mismatch.
+
+### Change log
+
+- 2026-05-22: Fixed Stock Monitor header/body column alignment when toggling optional columns.

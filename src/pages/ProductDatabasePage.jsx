@@ -456,6 +456,7 @@ export function ProductDatabasePage({ productStore }) {
         </div>
 
         <ProductTable
+          editingCode={editingCode}
           products={sortedProducts}
           onDisableProduct={disableProduct}
           onEditProduct={openEditForm}
