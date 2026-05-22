@@ -1015,3 +1015,55 @@ Next tasks:
 - Persist custom groups and default group overrides by `userKey` when ready.
 - Decide whether default groups should remain editable long-term or become locked templates.
 - Tuned the Stock Monitor group sidebar width to 200px after the group model refactor so the left panel stays compact without changing mobile stacking.
+
+## Session Update 2026-05-22 Supplier Display Unification
+
+Current status:
+- Unified supplier rendering across Product Database and Stock Monitor through a shared `SupplierCell` component.
+- Both pages now use the same visible-supplier, `+N`, and popover pattern.
+
+Decisions made:
+- The shared supplier pattern now lives in `src/components/SupplierCell.jsx`.
+- Supplier rows still use the same 2-line visible limit and the same hidden-supplier popover standard.
+- Stock Monitor now feeds supplier rendering through the same component instead of a text-only cell.
+
+Change log:
+- Added a reusable supplier display component and wired it into `ProductTable.jsx` and `StockMonitorPage.jsx`.
+- Kept the existing supplier CSS pattern so the shared component matches the current Product Database presentation.
+
+Next tasks:
+- If needed, apply the same shared component pattern to other repeated cell visuals such as status or action badges.
+
+## Session Update 2026-05-22 Collapsible Monitor Note Drawer
+
+Current status:
+- The Stock Monitor note drawer now collapses into a narrow rail when not open.
+- Clicking a note button in the table expands the drawer and shows the selected SKU's note form and history.
+
+Decisions made:
+- The drawer keeps the selected SKU when collapsed so users can reopen the same note context quickly.
+- Closing the drawer now only collapses it instead of clearing the selected SKU.
+
+Change log:
+- Added open/collapsed drawer states and a compact rail UI in `StockMonitorPage.jsx`.
+- Added supporting drawer styles in `src/styles.css` for the collapsed rail and open panel.
+
+Next tasks:
+- If needed, add a small unread/count badge to the collapsed rail so users can see note activity at a glance.
+
+## Session Update 2026-05-22 Hard Hide Monitor Note Drawer
+
+Current status:
+- The Stock Monitor note drawer is now fully hidden when closed.
+- It only appears after the user clicks a note button in the table.
+
+Decisions made:
+- Closing the drawer no longer leaves a collapsed rail in the layout.
+- The selected SKU is still preserved so the same note context can reopen later.
+
+Change log:
+- Removed the collapsed rail behavior from `StockMonitorPage.jsx`.
+- Simplified `monitor-note-drawer` styling to support only the open state.
+
+Next tasks:
+- None for this drawer unless you want a separate always-visible shortcut later.

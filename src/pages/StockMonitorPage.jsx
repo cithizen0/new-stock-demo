@@ -10,18 +10,31 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatDate, parseDate } from "../utils/formatters";
+import { formatDate, formatNumber, parseDate } from "../utils/formatters";
 import { skuNoteTypes } from "../data/skuNotes";
+import { getProductAction } from "../data/productStore";
+import { StatusBadge } from "../components/StatusBadge";
+import { SupplierCell } from "../components/SupplierCell";
 
 const expirySoonDays = 30;
 const monitorStoragePrefix = "small-stock:stock-monitor-columns";
+
+const actionToneMap = {
+  "ตั้งสตอค": "setup",
+  "ตั้งสตอค sale": "sale-setup",
+  "ปิดสตอค": "closed",
+  "พรีออเดอร์": "preorder",
+  "ไม่ขาย": "not-sale",
+  "ยังไม่เปิดสตอค": "pending",
+  "เปิดสตอค": "open",
+};
 
 const monitorOptionalColumns = [
   {
     defaultVisible: true,
     key: "order",
     label: "ลำดับ",
-    width: 72,
+    width: 64,
     render: (_product, context) => context.rowIndex + 1,
   },
   {
@@ -42,15 +55,28 @@ const monitorOptionalColumns = [
     defaultVisible: true,
     key: "reorderPoint",
     label: "จุดเตือน",
-    width: 112,
-    render: (product) => `${product.reorderPoint} ${product.unit}`,
+    width: 88,
+    render: (product) => product.reorderPoint,
   },
   {
     defaultVisible: true,
     key: "supplier",
     label: "Supplier",
     width: 190,
-    render: (product) => product.supplier,
+    render: (product, context) => (
+      <SupplierCell
+        onToggleOpen={context.onToggleSupplier}
+        openSupplierCode={context.openSupplierCode}
+        product={product}
+      />
+    ),
+  },
+  {
+    defaultVisible: true,
+    key: "cost",
+    label: "ต้นทุน",
+    width: 96,
+    render: (product) => formatNumber(product.cost, 2),
   },
   {
     defaultVisible: true,
@@ -58,6 +84,32 @@ const monitorOptionalColumns = [
     label: "หมดอายุ",
     width: 112,
     render: (product) => formatDate(product.expiryDate),
+  },
+  {
+    defaultVisible: true,
+    key: "location",
+    label: "จัดเก็บ",
+    width: 104,
+    render: (product) => product.location,
+  },
+  {
+    defaultVisible: true,
+    key: "status",
+    label: "สถานะ",
+    width: 120,
+    render: (product) => <StatusBadge product={product} />,
+  },
+  {
+    defaultVisible: true,
+    key: "action",
+    label: "Action",
+    width: 128,
+    render: (product) => {
+      const stockAction = getProductAction(product);
+      const actionTone = actionToneMap[stockAction] || "open";
+
+      return <span className={`action-badge ${actionTone}`}>{stockAction}</span>;
+    },
   },
   {
     defaultVisible: true,
@@ -354,8 +406,10 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const [barcodeInput, setBarcodeInput] = useState("");
   const [message, setMessage] = useState("");
   const [selectedNoteSku, setSelectedNoteSku] = useState("");
+  const [isNoteDrawerOpen, setIsNoteDrawerOpen] = useState(false);
   const [isColumnMenuOpen, setIsColumnMenuOpen] = useState(false);
   const [isAddGroupOpen, setIsAddGroupOpen] = useState(false);
+  const [openSupplierCode, setOpenSupplierCode] = useState(null);
   const [visibleOptionalColumnKeys, setVisibleOptionalColumnKeys] = useState(() =>
     readVisibleOptionalColumnKeys(userKey)
   );
@@ -406,6 +460,24 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     );
   }, [userKey, visibleOptionalColumnKeys]);
 
+  useEffect(() => {
+    function handlePointerDown(event) {
+      if (!openSupplierCode) {
+        return;
+      }
+
+      if (!event.target.closest(`[data-supplier-code="${openSupplierCode}"]`)) {
+        setOpenSupplierCode(null);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [openSupplierCode]);
+
   const groupProducts = useMemo(
     () =>
       (selectedGroup?.productCodes || [])
@@ -428,7 +500,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const visibleTableOptionalColumns = visibleDetailColumns;
 
   const monitorTableMinWidth = useMemo(() => {
-    const fixedWidth = 170 + 260 + 112 + 138;
+    const fixedWidth = 140 + 260 + 112 + 138;
     const optionalWidth = visibleTableOptionalColumns.reduce((sum, column) => sum + column.width, 0);
     return fixedWidth + optionalWidth;
   }, [visibleTableOptionalColumns]);
@@ -436,6 +508,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   useEffect(() => {
     if (selectedNoteSku && !groupProducts.some((product) => product.code === selectedNoteSku)) {
       setSelectedNoteSku("");
+      setIsNoteDrawerOpen(false);
     }
   }, [groupProducts, selectedNoteSku]);
 
@@ -578,6 +651,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
 
   function selectProductNote(productCode) {
     setSelectedNoteSku(productCode);
+    setIsNoteDrawerOpen(true);
     setMessage("");
   }
 
@@ -653,7 +727,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                   <div className="column-settings-head">
                     <div>
                       <strong>เลือกคอลัมน์ที่ต้องการแสดง</strong>
-                      <p>คงไว้เฉพาะคอลัมน์ข้อมูลหลักที่ต้องใช้เสมอ</p>
                     </div>
                     <button
                       className="icon-action"
@@ -670,7 +743,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                       <label className="column-setting-item" key={column.key}>
                         <span>
                           <strong>{column.label}</strong>
-                          <small>แสดง / ซ่อนคอลัมน์นี้</small>
                         </span>
                         <input
                           checked={visibleOptionalColumnKeys.includes(column.key)}
@@ -828,13 +900,13 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
 
             {message && <div className="monitor-message">{message}</div>}
 
-            <div className="monitor-body">
+            <div className={isNoteDrawerOpen ? "monitor-body note-drawer-open" : "monitor-body"}>
               <div className="table-wrap monitor-table-wrap">
                 <table className="monitor-table" style={{ minWidth: `${monitorTableMinWidth}px` }}>
                   <thead>
                     <tr>
                       {visibleOrderColumn && <th style={{ width: visibleOrderColumn.width }}>{visibleOrderColumn.label}</th>}
-                      <th className="monitor-fixed-th" style={{ width: 170 }}>
+                      <th className="monitor-fixed-th" style={{ width: 140 }}>
                         รหัส / Barcode
                       </th>
                       <th className="monitor-fixed-th" style={{ width: 260 }}>
@@ -857,21 +929,31 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                     {groupProducts.map((product, index) => {
                       const isStockWarning = product.stock <= product.reorderPoint;
                       const noteCounts = getNoteCounts(noteStore.notes, product.code);
+                      const tagsLine = product.tags?.length > 0 ? product.tags.join(", ") : "";
                       const renderContext = {
                         getNoteCounts: (code) => getNoteCounts(noteStore.notes, code),
                         onSelectNote: selectProductNote,
+                        onToggleSupplier: setOpenSupplierCode,
+                        openSupplierCode,
                         rowIndex: index,
                       };
 
                       return (
                         <tr className={selectedNoteSku === product.code ? "monitor-row-selected" : ""} key={product.code}>
                           {visibleOrderColumn && <td style={{ width: visibleOrderColumn.width }}>{visibleOrderColumn.render(product, renderContext)}</td>}
-                          <td style={{ width: 170 }}>
+                          <td style={{ width: 140 }}>
                             <strong>{product.code}</strong>
                             <span className="muted">{product.barcode}</span>
                           </td>
                           <td style={{ width: 260 }}>
-                            <strong>{product.name}</strong>
+                            <strong className="product-name-text" title={product.name}>
+                              {product.name}
+                            </strong>
+                            {tagsLine && (
+                              <span className="muted tag-line" title={tagsLine}>
+                                {tagsLine}
+                              </span>
+                            )}
                           </td>
                           <td style={{ width: 112 }}>
                             <span className={isStockWarning ? "stock low" : "stock"}>
@@ -939,9 +1021,8 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                 )}
               </div>
 
-              <aside className="monitor-note-drawer" aria-label="รายละเอียดหมายเหตุ">
-                {selectedNoteProduct ? (
-                  <>
+                {isNoteDrawerOpen && selectedNoteProduct && (
+                  <aside className="monitor-note-drawer" aria-label="รายละเอียดหมายเหตุ">
                     <div className="note-drawer-head">
                       <div>
                         <p className="eyebrow">หมายเหตุหน้างาน</p>
@@ -952,7 +1033,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                       </div>
                       <button
                         className="icon-action"
-                        onClick={() => setSelectedNoteSku("")}
+                        onClick={() => setIsNoteDrawerOpen(false)}
                         type="button"
                         title="ปิดแผง"
                       >
@@ -1053,15 +1134,8 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                         )}
                       </div>
                     </section>
-                  </>
-                ) : (
-                  <div className="note-empty-state">
-                    <MessageSquare size={28} />
-                    <h3>เลือก SKU เพื่อดูหมายเหตุ</h3>
-                    <p>กดปุ่มหมายเหตุในตารางเพื่อเปิดฟอร์มเพิ่มและดูประวัติ</p>
-                  </div>
+                  </aside>
                 )}
-              </aside>
             </div>
           </div>
         </div>
