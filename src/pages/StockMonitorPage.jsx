@@ -185,59 +185,129 @@ function isPriorityMonitorProduct(product) {
   return product.stock <= product.reorderPoint || diffDays <= expirySoonDays;
 }
 
-function buildMonitorGroup(items, id, name, description, predicate, limit = 8) {
+const defaultMonitorGroupDefinitions = [
+  {
+    description: "สินค้าที่คงเหลือต่ำกว่าจุดเตือนหรือใกล้หมดอายุ",
+    id: "priority",
+    name: "ต้องดูทุกวัน",
+    predicate: isPriorityMonitorProduct,
+  },
+  {
+    description: "สินค้ากลุ่มสกินแคร์และอาหารเสริมที่ทีมต้องเช็กบ่อย",
+    id: "skincare",
+    name: "สกินแคร์ / อาหารเสริม",
+    predicate: (product) => product.category === "สกินแคร์",
+  },
+  {
+    description: "กลุ่มน้ำหอมและสินค้าที่เกี่ยวกับ JANUA",
+    id: "fragrance",
+    name: "น้ำหอม JANUA",
+    predicate: (product) => product.category === "น้ำหอม",
+  },
+  {
+    description: "สินค้ากลุ่มช่องปากสำหรับทวนสต็อกและวันหมดอายุ",
+    id: "oral",
+    name: "ช่องปาก / WonderSmile",
+    predicate: (product) => product.category === "ช่องปาก",
+  },
+  {
+    description: "กลุ่มสินค้าอุปกรณ์เสริมที่หยิบใช้งานบ่อย",
+    id: "accessories",
+    name: "อุปกรณ์เสริม",
+    predicate: (product) => product.category === "อุปกรณ์เสริม",
+  },
+];
+
+function createMonitorGroup({ id, name, description, productCodes, source, createdAt = null }) {
+  return {
+    createdAt,
+    description,
+    id,
+    name,
+    productCodes,
+    source,
+  };
+}
+
+function buildDefaultMonitorGroup(items, definition, limit = 8) {
   const productCodes = items
-    .filter(predicate)
+    .filter(definition.predicate)
     .sort(compareMonitorProducts)
     .slice(0, limit)
     .map((product) => product.code);
 
-  return {
-    id,
-    name,
-    description,
+  return createMonitorGroup({
+    description: definition.description,
+    id: definition.id,
+    name: definition.name,
     productCodes,
-  };
+    source: "default",
+  });
 }
 
-function createInitialGroups(items) {
-  return [
-    buildMonitorGroup(
-      items,
-      "priority",
-      "ต้องดูทุกวัน",
-      "สินค้าที่คงเหลือต่ำกว่าจุดเตือนหรือใกล้หมดอายุ",
-      isPriorityMonitorProduct
-    ),
-    buildMonitorGroup(
-      items,
-      "skincare",
-      "สกินแคร์ / อาหารเสริม",
-      "สินค้ากลุ่มสกินแคร์และอาหารเสริมที่ทีมต้องเช็กบ่อย",
-      (product) => product.category === "สกินแคร์"
-    ),
-    buildMonitorGroup(
-      items,
-      "fragrance",
-      "น้ำหอม JANUA",
-      "กลุ่มน้ำหอมและสินค้าที่เกี่ยวกับ JANUA",
-      (product) => product.category === "น้ำหอม"
-    ),
-    buildMonitorGroup(
-      items,
-      "oral",
-      "ช่องปาก / WonderSmile",
-      "สินค้ากลุ่มช่องปากสำหรับทวนสต็อกและวันหมดอายุ",
-      (product) => product.category === "ช่องปาก"
-    ),
-    buildMonitorGroup(
-      items,
-      "accessories",
-      "อุปกรณ์เสริม",
-      "กลุ่มสินค้าอุปกรณ์เสริมที่หยิบใช้งานบ่อย",
-      (product) => product.category === "อุปกรณ์เสริม"
-    ),
-  ];
+function createDefaultMonitorGroups(items) {
+  return defaultMonitorGroupDefinitions.map((definition) => buildDefaultMonitorGroup(items, definition));
+}
+
+function createMonitorGroupId(name) {
+  const baseId =
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9-ก-๙]/g, "") || "custom-group";
+
+  return `${baseId}-${Date.now()}`;
+}
+
+function createCustomMonitorGroup(name, description) {
+  return createMonitorGroup({
+    createdAt: new Date().toISOString(),
+    description: description || "กลุ่มติดตามที่สร้างเพิ่มเอง",
+    id: createMonitorGroupId(name),
+    name,
+    productCodes: [],
+    source: "custom",
+  });
+}
+
+function mergeMonitorGroups(defaultGroups, defaultOverrides, customGroups) {
+  const mergedDefaultGroups = defaultGroups.map((group) => {
+    const override = defaultOverrides[group.id];
+
+    if (!override) {
+      return group;
+    }
+
+    return createMonitorGroup({
+      ...group,
+      ...override,
+      source: "default",
+    });
+  });
+
+  return [...mergedDefaultGroups, ...customGroups];
+}
+
+function updateMonitorGroupProductCodes(group, nextCodes, setDefaultGroupOverrides, setCustomGroups) {
+  if (group.source === "custom") {
+    setCustomGroups((current) =>
+      current.map((entry) => (entry.id === group.id ? { ...entry, productCodes: nextCodes } : entry))
+    );
+    return;
+  }
+
+  setDefaultGroupOverrides((current) => ({
+    ...current,
+    [group.id]: {
+      ...(current[group.id] || {}),
+      productCodes: nextCodes,
+    },
+  }));
+}
+
+function isDuplicateMonitorGroupName(groups, name) {
+  return groups.some((group) => group.name.trim().toLowerCase() === name.trim().toLowerCase());
 }
 
 function getNoteCounts(notes, code) {
@@ -254,30 +324,48 @@ function getVisibleOptionalColumns(keys) {
 }
 
 export function StockMonitorPage({ noteStore, productItems, userKey }) {
-  const [groups, setGroups] = useState(() => createInitialGroups(productItems));
-  const [selectedGroupId, setSelectedGroupId] = useState(() => {
-    const [firstGroup] = createInitialGroups(productItems);
-    return firstGroup.id;
-  });
+  const defaultGroups = useMemo(() => createDefaultMonitorGroups(productItems), [productItems]);
+  const [defaultGroupOverrides, setDefaultGroupOverrides] = useState({});
+  const [customGroups, setCustomGroups] = useState([]);
+  const [selectedGroupId, setSelectedGroupId] = useState(defaultMonitorGroupDefinitions[0]?.id || "");
   const [barcodeInput, setBarcodeInput] = useState("");
   const [message, setMessage] = useState("");
   const [selectedNoteSku, setSelectedNoteSku] = useState("");
   const [isColumnMenuOpen, setIsColumnMenuOpen] = useState(false);
+  const [isAddGroupOpen, setIsAddGroupOpen] = useState(false);
   const [visibleOptionalColumnKeys, setVisibleOptionalColumnKeys] = useState(() =>
     readVisibleOptionalColumnKeys(userKey)
   );
+  const [newGroupDraft, setNewGroupDraft] = useState({
+    description: "",
+    name: "",
+  });
   const [noteDraft, setNoteDraft] = useState({
     createdBy: "พนักงานหน้างาน",
     noteText: "",
     noteType: "warning",
   });
   const inputRef = useRef(null);
-  const selectedGroup = groups.find((group) => group.id === selectedGroupId) || groups[0];
+  const groups = useMemo(
+    () => mergeMonitorGroups(defaultGroups, defaultGroupOverrides, customGroups),
+    [customGroups, defaultGroupOverrides, defaultGroups]
+  );
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId) || groups[0] || null;
 
   useEffect(() => {
     setVisibleOptionalColumnKeys(readVisibleOptionalColumnKeys(userKey));
     setIsColumnMenuOpen(false);
   }, [userKey]);
+
+  useEffect(() => {
+    if (!groups.length) {
+      return;
+    }
+
+    if (!selectedGroup || !groups.some((group) => group.id === selectedGroupId)) {
+      setSelectedGroupId(groups[0].id);
+    }
+  }, [groups, selectedGroup, selectedGroupId]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -292,7 +380,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
 
   const groupProducts = useMemo(
     () =>
-      selectedGroup.productCodes
+      (selectedGroup?.productCodes || [])
         .map((code) => productItems.find((product) => product.code === code))
         .filter(Boolean),
     [productItems, selectedGroup]
@@ -324,15 +412,20 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }, [groupProducts, selectedNoteSku]);
 
   function updateSelectedGroup(nextCodes) {
-    setGroups((current) =>
-      current.map((group) =>
-        group.id === selectedGroup.id ? { ...group, productCodes: nextCodes } : group
-      )
-    );
+    if (!selectedGroup) {
+      return;
+    }
+
+    updateMonitorGroupProductCodes(selectedGroup, nextCodes, setDefaultGroupOverrides, setCustomGroups);
   }
 
   function addProductToGroup(event) {
     event.preventDefault();
+
+    if (!selectedGroup) {
+      return;
+    }
+
     const product = findProductByCodeOrBarcode(productItems, barcodeInput);
 
     if (!product) {
@@ -352,6 +445,10 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }
 
   function moveProduct(productCode, direction) {
+    if (!selectedGroup) {
+      return;
+    }
+
     const currentIndex = selectedGroup.productCodes.indexOf(productCode);
     const nextIndex = currentIndex + direction;
 
@@ -365,6 +462,10 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }
 
   function removeProduct(productCode) {
+    if (!selectedGroup) {
+      return;
+    }
+
     const product = groupProducts.find((item) => item.code === productCode);
 
     if (!window.confirm(`ยืนยันลบ ${product?.code || productCode} ${product?.name || ""} ออกจากกลุ่มนี้?`)) {
@@ -379,6 +480,10 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }
 
   function sortSelectedGroupProducts() {
+    if (!selectedGroup) {
+      return;
+    }
+
     const nextCodes = [...selectedGroup.productCodes].sort((firstCode, secondCode) => {
       const firstProduct = productItems.find((product) => product.code === firstCode);
       const secondProduct = productItems.find((product) => product.code === secondCode);
@@ -442,6 +547,34 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
 
   function resetVisibleOptionalColumns() {
     setVisibleOptionalColumnKeys(defaultVisibleOptionalColumnKeys);
+  }
+
+  function handleCreateGroup(event) {
+    event.preventDefault();
+
+    const trimmedName = newGroupDraft.name.trim();
+    const trimmedDescription = newGroupDraft.description.trim();
+
+    if (!trimmedName) {
+      setMessage("กรอกชื่อกลุ่มก่อนบันทึก");
+      return;
+    }
+
+    if (isDuplicateMonitorGroupName(groups, trimmedName)) {
+      setMessage("มีกลุ่มชื่อนี้อยู่แล้ว");
+      return;
+    }
+
+    const nextGroup = createCustomMonitorGroup(trimmedName, trimmedDescription);
+
+    setCustomGroups((current) => [...current, nextGroup]);
+    setSelectedGroupId(nextGroup.id);
+    setIsAddGroupOpen(false);
+    setNewGroupDraft({
+      description: "",
+      name: "",
+    });
+    setMessage(`สร้างกลุ่ม ${trimmedName} แล้ว`);
   }
 
   return (
@@ -517,13 +650,69 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
         <div className="monitor-layout">
           <aside className="group-panel" aria-label="กลุ่มติดตามสินค้า">
             <div className="group-panel-head">
-              <strong>กลุ่มติดตาม</strong>
+              <div className="group-panel-head-row">
+                <strong>กลุ่มติดตาม</strong>
+                <button
+                  className="secondary-action group-add-button"
+                  onClick={() => {
+                    setIsAddGroupOpen((current) => !current);
+                    setMessage("");
+                  }}
+                  type="button"
+                >
+                  <Plus size={16} />
+                  <span>กลุ่ม</span>
+                </button>
+              </div>
               <small>เลือกมุมมองที่พนักงานใช้งานจริง</small>
             </div>
+            {isAddGroupOpen && (
+              <form className="group-create-form" onSubmit={handleCreateGroup}>
+                <label>
+                  ชื่อกลุ่ม
+                  <input
+                    value={newGroupDraft.name}
+                    onChange={(event) =>
+                      setNewGroupDraft((current) => ({ ...current, name: event.target.value }))
+                    }
+                    placeholder="เช่น สินค้าขาดบ่อย"
+                  />
+                </label>
+                <label>
+                  คำอธิบาย
+                  <input
+                    value={newGroupDraft.description}
+                    onChange={(event) =>
+                      setNewGroupDraft((current) => ({
+                        ...current,
+                        description: event.target.value,
+                      }))
+                    }
+                    placeholder="สรุปสั้น ๆ ว่ากลุ่มนี้ใช้ติดตามอะไร"
+                  />
+                </label>
+                <div className="group-create-actions">
+                  <button
+                    className="secondary-action"
+                    onClick={() => {
+                      setIsAddGroupOpen(false);
+                      setNewGroupDraft({ description: "", name: "" });
+                      setMessage("");
+                    }}
+                    type="button"
+                  >
+                    ยกเลิก
+                  </button>
+                  <button className="primary-action" type="submit">
+                    บันทึกกลุ่ม
+                  </button>
+                </div>
+              </form>
+            )}
             <div className="group-list">
               {groups.map((group) => (
                 <button
-                  className={group.id === selectedGroup.id ? "group-button active" : "group-button"}
+                  className={group.id === selectedGroup?.id ? "group-button active" : "group-button"}
                   key={group.id}
                   onClick={() => {
                     setSelectedGroupId(group.id);
@@ -541,8 +730,8 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
           <div className="monitor-content">
             <div className="monitor-head">
               <div>
-                <h2>{selectedGroup.name}</h2>
-                <p>{selectedGroup.description}</p>
+                <h2>{selectedGroup?.name || "ยังไม่มีกลุ่มติดตาม"}</h2>
+                <p>{selectedGroup?.description || "สร้างหรือเลือกกลุ่มเพื่อเริ่มติดตามสินค้า"}</p>
               </div>
               <div className="monitor-head-actions">
                 <button className="secondary-action" type="button" onClick={sortSelectedGroupProducts}>

@@ -1473,7 +1473,7 @@ th.sticky-col {
   border-top: 1px solid #e4ebf1;
   display: grid;
   flex: 1 1 auto;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -1482,7 +1482,7 @@ th.sticky-col {
   border-right: 1px solid #e4ebf1;
   display: grid;
   gap: 12px;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   min-height: 0;
   padding: 14px;
 }
@@ -1492,6 +1492,13 @@ th.sticky-col {
   gap: 3px;
 }
 
+.group-panel-head-row {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
 .group-panel-head strong {
   color: #243241;
 }
@@ -1499,6 +1506,66 @@ th.sticky-col {
 .group-panel-head small {
   color: #667789;
   line-height: 1.35;
+}
+
+.group-add-button {
+  min-height: 30px;
+  padding: 0 10px;
+}
+
+.group-add-button svg {
+  height: 14px;
+  width: 14px;
+}
+
+.group-create-form {
+  background: #ffffff;
+  border: 1px solid #d9e1ea;
+  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.group-create-form label {
+  color: #344154;
+  display: grid;
+  font-size: 0.8rem;
+  font-weight: 800;
+  gap: 3px;
+}
+
+.group-create-form input {
+  border: 1px solid #cbd5df;
+  border-radius: 7px;
+  color: #1c2430;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  line-height: 1.2;
+  outline: none;
+  padding: 0 8px;
+}
+
+.group-create-form input:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+.group-create-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 0;
+  justify-content: flex-end;
+}
+
+.group-create-actions .secondary-action,
+.group-create-actions .primary-action {
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  gap: 8px;
+  padding: 0 10px;
 }
 
 .group-list {

@@ -993,3 +993,25 @@ src/
 ### Change log
 
 - 2026-05-22: Guarded Stock Monitor barcode lookup against empty or missing barcode values.
+## Session Update 2026-05-22 Stock Monitor Group Model Prep
+
+Current status:
+- Refactored Stock Monitor group state so the data model is ready for future per-user persistence.
+- Default monitor groups and custom user-created groups are now handled as separate concepts and merged for display.
+
+Decisions made:
+- Group records now use a consistent shape: `id`, `name`, `description`, `productCodes`, `source`, and optional `createdAt`.
+- Default groups remain identified by stable ids and are generated from shared definitions.
+- Custom groups are created with `source: "custom"` and timestamp metadata.
+- Group updates continue to use `id` as the only reference key.
+- Product ordering edits for default groups are stored as overrides instead of mixing default and custom records together.
+
+Change log:
+- Added centralized helper logic in `src/pages/StockMonitorPage.jsx` for creating, merging, validating, and updating monitor groups.
+- Split group state into default groups, default overrides, and custom groups before merging into the rendered list.
+- Added render guards so the page stays stable if the selected group is temporarily missing.
+
+Next tasks:
+- Persist custom groups and default group overrides by `userKey` when ready.
+- Decide whether default groups should remain editable long-term or become locked templates.
+- Tuned the Stock Monitor group sidebar width to 200px after the group model refactor so the left panel stays compact without changing mobile stacking.
