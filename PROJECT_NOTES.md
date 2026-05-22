@@ -957,3 +957,24 @@ src/
 ### Checkpoint Note
 
 - Latest checkpoint commit: `14f8f0b`.
+## Session Update 2026-05-22 Supplier Two-Line Layout
+
+### Current status
+
+- Adjusted the Supplier cell in Product Database so the visible area stays within two lines.
+- Updated the `+N` behavior so it appears when supplier data exceeds the visible two-line space.
+- `npm run build` passes after the change.
+
+### Next tasks
+
+- Verify a few SKUs with long supplier names in the browser to confirm the two-line layout reads clearly.
+- If needed, refine the placement of the `+N` badge for edge cases with very dense supplier text.
+
+### Decisions
+
+- Keep the Supplier column width unchanged and control overflow through a two-line visible area plus `+N`.
+- Keep the hidden supplier popover flow instead of widening the table column.
+
+### Change log
+
+- 2026-05-22: Limited Supplier cell display to two lines and updated the hidden-supplier trigger behavior.

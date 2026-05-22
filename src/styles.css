@@ -1041,16 +1041,25 @@ th.sticky-col {
 }
 
 .supplier-list {
-  display: grid;
-  gap: 3px;
-  max-width: 100%;
   position: relative;
+  max-width: 100%;
+}
+
+.supplier-list-truncated {
+  min-height: 2.5em;
 }
 
 .supplier-line {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: inline-block;
+  margin: 0 6px 3px 0;
   white-space: nowrap;
+}
+
+.supplier-items {
+  line-height: 1.25;
+  max-height: 2.5em;
+  overflow: hidden;
+  padding-right: 44px;
 }
 
 .supplier-more {
@@ -1071,7 +1080,9 @@ th.sticky-col {
 .supplier-more-button {
   border: 0;
   box-shadow: inset 0 0 0 1px rgba(17, 97, 73, 0.12);
-  justify-self: start;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   width: fit-content;
 }
 

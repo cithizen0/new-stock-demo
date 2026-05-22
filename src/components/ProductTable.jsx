@@ -145,7 +145,7 @@ function ProductTableView({ editingCode, onDisableProduct, onEditProduct, onSort
             const actionTone = actionToneMap[stockAction] || "open";
             const tagsLine = product.tags?.length > 0 ? product.tags.join(", ") : "";
             const supplierList = getSupplierList(product);
-            const visibleSupplierCount = supplierList.length <= 3 ? supplierList.length : 2;
+            const visibleSupplierCount = supplierList.length <= 2 ? supplierList.length : 2;
             const visibleSupplierList = supplierList.slice(0, visibleSupplierCount);
             const hiddenSupplierList = supplierList.slice(visibleSupplierCount);
             const hiddenSupplierCount = hiddenSupplierList.length;
@@ -178,13 +178,14 @@ function ProductTableView({ editingCode, onDisableProduct, onEditProduct, onSort
                   {product.reorderPoint}
                 </td>
                 <td className="supplier-cell" data-supplier-code={product.code}>
-                  <div className="supplier-list">
-                    {visibleSupplierList
-                      .map((supplier) => (
+                  <div className={hiddenSupplierCount > 0 ? "supplier-list supplier-list-truncated" : "supplier-list"}>
+                    <div className="supplier-items">
+                      {visibleSupplierList.map((supplier) => (
                         <span className="supplier-line" key={supplier} title={supplier}>
                           {supplier}
                         </span>
                       ))}
+                    </div>
                     {hiddenSupplierCount > 0 && (
                       <>
                         <button
@@ -196,7 +197,7 @@ function ProductTableView({ editingCode, onDisableProduct, onEditProduct, onSort
                           }
                           type="button"
                         >
-                        +{hiddenSupplierCount}
+                          +{hiddenSupplierCount}
                         </button>
 
                         {isSupplierPopoverOpen && (
