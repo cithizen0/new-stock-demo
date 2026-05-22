@@ -978,3 +978,18 @@ src/
 ### Change log
 
 - 2026-05-22: Limited Supplier cell display to two lines and updated the hidden-supplier trigger behavior.
+## Session Update 2026-05-22 Barcode Safety Guard
+
+### Current status
+
+- Added a safety fallback in Stock Monitor so product lookup does not crash when a SKU has no barcode value.
+- The lookup still supports `code` first and only checks `barcode` when a value exists.
+- `npm run build` passes after the change.
+
+### Decisions
+
+- Keep the fix scoped to the risky lookup path instead of changing broader barcode behavior.
+
+### Change log
+
+- 2026-05-22: Guarded Stock Monitor barcode lookup against empty or missing barcode values.

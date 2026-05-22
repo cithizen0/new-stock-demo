@@ -137,7 +137,7 @@ function findProductByCodeOrBarcode(items, value) {
 
   return items.find(
     (product) =>
-      product.code.toLowerCase() === cleanValue || product.barcode.toLowerCase() === cleanValue
+      product.code.toLowerCase() === cleanValue || (product.barcode || "").toLowerCase() === cleanValue
   );
 }
 
