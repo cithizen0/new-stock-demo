@@ -1483,6 +1483,7 @@ th.sticky-col {
   display: grid;
   gap: 12px;
   grid-template-rows: auto auto 1fr;
+  min-width: 0;
   min-height: 0;
   padding: 14px;
 }
@@ -1522,9 +1523,13 @@ th.sticky-col {
   background: #ffffff;
   border: 1px solid #d9e1ea;
   border-radius: 8px;
+  box-sizing: border-box;
   display: grid;
   gap: 6px;
+  max-width: 100%;
+  min-width: 0;
   padding: 6px 8px;
+  width: 100%;
 }
 
 .group-create-form label {
@@ -1533,18 +1538,23 @@ th.sticky-col {
   font-size: 0.8rem;
   font-weight: 800;
   gap: 3px;
+  min-width: 0;
 }
 
 .group-create-form input {
+  box-sizing: border-box;
   border: 1px solid #cbd5df;
   border-radius: 7px;
   color: #1c2430;
   height: 32px;
+  max-width: 100%;
   min-height: 32px;
   max-height: 32px;
+  min-width: 0;
   line-height: 1.2;
   outline: none;
   padding: 0 8px;
+  width: 100%;
 }
 
 .group-create-form input:focus {
@@ -1555,23 +1565,33 @@ th.sticky-col {
 .group-create-actions {
   display: flex;
   gap: 6px;
+  min-width: 0;
   margin-top: 0;
   justify-content: flex-end;
 }
 
 .group-create-actions .secondary-action,
 .group-create-actions .primary-action {
+  flex: 1 1 0;
   height: 32px;
   min-height: 32px;
   max-height: 32px;
+  min-width: 0;
   gap: 8px;
   padding: 0 10px;
 }
 
 .group-list {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   align-content: start;
+}
+
+.group-list-item {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
 }
 
 .group-button {
@@ -1579,16 +1599,34 @@ th.sticky-col {
   border: 1px solid #d9e1ea;
   border-radius: 8px;
   color: #263241;
-  display: grid;
-  gap: 4px;
-  min-height: 58px;
-  padding: 10px 12px;
+  display: block;
+  min-height: 34px;
+  min-width: 0;
+  padding: 5px 9px;
   text-align: left;
+  width: 100%;
 }
 
-.group-button span {
-  color: #667789;
-  font-size: 0.82rem;
+.group-button strong {
+  display: block;
+  font-size: 0.9rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-order-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.group-order-actions .icon-action {
+  height: 16px;
+  min-height: 16px;
+  min-width: 16px;
+  padding: 0;
+  width: 16px;
 }
 
 .group-button.active {

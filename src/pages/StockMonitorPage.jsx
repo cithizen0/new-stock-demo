@@ -289,6 +289,26 @@ function mergeMonitorGroups(defaultGroups, defaultOverrides, customGroups) {
   return [...mergedDefaultGroups, ...customGroups];
 }
 
+function orderMonitorGroups(groups, groupOrder) {
+  if (!groupOrder.length) {
+    return groups;
+  }
+
+  const groupMap = new Map(groups.map((group) => [group.id, group]));
+  const orderedGroups = groupOrder.map((groupId) => groupMap.get(groupId)).filter(Boolean);
+  const remainingGroups = groups.filter((group) => !groupOrder.includes(group.id));
+
+  return [...orderedGroups, ...remainingGroups];
+}
+
+function reconcileMonitorGroupOrder(groups, currentOrder) {
+  const availableIds = new Set(groups.map((group) => group.id));
+  const keptOrder = currentOrder.filter((groupId) => availableIds.has(groupId));
+  const missingIds = groups.map((group) => group.id).filter((groupId) => !keptOrder.includes(groupId));
+
+  return [...keptOrder, ...missingIds];
+}
+
 function updateMonitorGroupProductCodes(group, nextCodes, setDefaultGroupOverrides, setCustomGroups) {
   if (group.source === "custom") {
     setCustomGroups((current) =>
@@ -328,6 +348,9 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const [defaultGroupOverrides, setDefaultGroupOverrides] = useState({});
   const [customGroups, setCustomGroups] = useState([]);
   const [selectedGroupId, setSelectedGroupId] = useState(defaultMonitorGroupDefinitions[0]?.id || "");
+  const [groupOrder, setGroupOrder] = useState(() =>
+    defaultMonitorGroupDefinitions.map((group) => group.id)
+  );
   const [barcodeInput, setBarcodeInput] = useState("");
   const [message, setMessage] = useState("");
   const [selectedNoteSku, setSelectedNoteSku] = useState("");
@@ -346,16 +369,21 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     noteType: "warning",
   });
   const inputRef = useRef(null);
-  const groups = useMemo(
+  const mergedGroups = useMemo(
     () => mergeMonitorGroups(defaultGroups, defaultGroupOverrides, customGroups),
     [customGroups, defaultGroupOverrides, defaultGroups]
   );
+  const groups = useMemo(() => orderMonitorGroups(mergedGroups, groupOrder), [groupOrder, mergedGroups]);
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) || groups[0] || null;
 
   useEffect(() => {
     setVisibleOptionalColumnKeys(readVisibleOptionalColumnKeys(userKey));
     setIsColumnMenuOpen(false);
   }, [userKey]);
+
+  useEffect(() => {
+    setGroupOrder((current) => reconcileMonitorGroupOrder(mergedGroups, current));
+  }, [mergedGroups]);
 
   useEffect(() => {
     if (!groups.length) {
@@ -507,6 +535,22 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     setMessage("จัดเรียงสินค้าในกลุ่มแล้ว");
   }
 
+  function moveGroup(groupId, direction) {
+    setGroupOrder((current) => {
+      const currentIndex = current.indexOf(groupId);
+      const nextIndex = currentIndex + direction;
+
+      if (currentIndex === -1 || nextIndex < 0 || nextIndex >= current.length) {
+        return current;
+      }
+
+      const nextOrder = [...current];
+      [nextOrder[currentIndex], nextOrder[nextIndex]] = [nextOrder[nextIndex], nextOrder[currentIndex]];
+      return nextOrder;
+    });
+    setMessage("จัดลำดับกลุ่มแล้ว");
+  }
+
   function handleSaveNote(event) {
     event.preventDefault();
 
@@ -568,6 +612,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     const nextGroup = createCustomMonitorGroup(trimmedName, trimmedDescription);
 
     setCustomGroups((current) => [...current, nextGroup]);
+    setGroupOrder((current) => [nextGroup.id, ...current.filter((groupId) => groupId !== nextGroup.id)]);
     setSelectedGroupId(nextGroup.id);
     setIsAddGroupOpen(false);
     setNewGroupDraft({
@@ -664,7 +709,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                   <span>กลุ่ม</span>
                 </button>
               </div>
-              <small>เลือกมุมมองที่พนักงานใช้งานจริง</small>
             </div>
             {isAddGroupOpen && (
               <form className="group-create-form" onSubmit={handleCreateGroup}>
@@ -675,7 +719,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                     onChange={(event) =>
                       setNewGroupDraft((current) => ({ ...current, name: event.target.value }))
                     }
-                    placeholder="เช่น สินค้าขาดบ่อย"
                   />
                 </label>
                 <label>
@@ -688,7 +731,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                         description: event.target.value,
                       }))
                     }
-                    placeholder="สรุปสั้น ๆ ว่ากลุ่มนี้ใช้ติดตามอะไร"
                   />
                 </label>
                 <div className="group-create-actions">
@@ -704,25 +746,48 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                     ยกเลิก
                   </button>
                   <button className="primary-action" type="submit">
-                    บันทึกกลุ่ม
+                    บันทึก
                   </button>
                 </div>
               </form>
             )}
             <div className="group-list">
-              {groups.map((group) => (
-                <button
-                  className={group.id === selectedGroup?.id ? "group-button active" : "group-button"}
-                  key={group.id}
-                  onClick={() => {
-                    setSelectedGroupId(group.id);
-                    setMessage("");
-                  }}
-                  type="button"
-                >
-                  <strong>{group.name}</strong>
-                  <span>{group.productCodes.length} รายการ</span>
-                </button>
+              {groups.map((group, index) => (
+                <div className="group-list-item" key={group.id}>
+                  <button
+                    className={group.id === selectedGroup?.id ? "group-button active" : "group-button"}
+                    onClick={() => {
+                      setSelectedGroupId(group.id);
+                      setMessage("");
+                    }}
+                    title={group.name}
+                    type="button"
+                  >
+                    <strong>{group.name}</strong>
+                  </button>
+                  <div className="group-order-actions">
+                    <button
+                      aria-label={`ย้าย ${group.name} ขึ้น`}
+                      className="icon-action"
+                      disabled={index === 0}
+                      onClick={() => moveGroup(group.id, -1)}
+                      title="ย้ายขึ้น"
+                      type="button"
+                    >
+                      <ArrowUp size={14} />
+                    </button>
+                    <button
+                      aria-label={`ย้าย ${group.name} ลง`}
+                      className="icon-action"
+                      disabled={index === groups.length - 1}
+                      onClick={() => moveGroup(group.id, 1)}
+                      title="ย้ายลง"
+                      type="button"
+                    >
+                      <ArrowDown size={14} />
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
           </aside>
