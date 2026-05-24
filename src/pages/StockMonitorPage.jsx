@@ -600,7 +600,7 @@ function getVisibleOptionalColumns(keys) {
   return monitorOptionalColumns.filter((column) => keySet.has(column.key));
 }
 
-export function StockMonitorPage({ noteStore, productItems, userKey }) {
+export function StockMonitorPage({ noteStore, onEditProduct, productItems, userKey }) {
   const defaultGroups = useMemo(() => createDefaultMonitorGroups(productItems), [productItems]);
   const [defaultGroupOverrides, setDefaultGroupOverrides] = useState({});
   const [customGroups, setCustomGroups] = useState([]);
@@ -1379,7 +1379,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                           )}
                         </th>
                       ))}
-                      <th className="monitor-actions-th" style={{ width: 138 }}>
+                      <th className="monitor-actions-th" style={{ width: 176 }}>
                         จัดการ
                       </th>
                     </tr>
@@ -1423,42 +1423,53 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                                 {column.render(product, renderContext)}
                               </td>
                             ))}
-                          <td style={{ width: 138 }}>
-                            {isSelectedGroupAuto ? (
-                              <span className="group-readonly-badge">อัตโนมัติ</span>
-                            ) : (
-                              <div className="monitor-actions">
-                                <button
-                                  aria-label={`ขยับ ${product.name} ขึ้น`}
-                                  className="icon-action"
-                                  disabled={index === 0}
-                                  onClick={() => moveProduct(product.code, -1)}
-                                  title="ขยับขึ้น"
-                                  type="button"
-                                >
-                                  <ArrowUp size={16} />
-                                </button>
-                                <button
-                                  aria-label={`ขยับ ${product.name} ลง`}
-                                  className="icon-action"
-                                  disabled={index === visibleGroupProducts.length - 1}
-                                  onClick={() => moveProduct(product.code, 1)}
-                                  title="ขยับลง"
-                                  type="button"
-                                >
-                                  <ArrowDown size={16} />
-                                </button>
-                                <button
-                                  aria-label={`ลบ ${product.name} ออกจากกลุ่ม`}
-                                  className="icon-action danger"
-                                  onClick={() => removeProduct(product.code)}
-                                  title="ลบออกจากกลุ่ม"
-                                  type="button"
-                                >
-                                  <Trash2 size={16} />
-                                </button>
-                              </div>
-                            )}
+                          <td style={{ width: 176 }}>
+                            <div className="monitor-actions">
+                              <button
+                                aria-label={`แก้ไขสินค้า ${product.name}`}
+                                className="icon-action"
+                                onClick={() => onEditProduct(product)}
+                                title="แก้ไขสินค้า"
+                                type="button"
+                              >
+                                <Pencil size={16} />
+                              </button>
+                              {isSelectedGroupAuto ? (
+                                <span className="group-readonly-badge">อัตโนมัติ</span>
+                              ) : (
+                                <>
+                                  <button
+                                    aria-label={`ขยับ ${product.name} ขึ้น`}
+                                    className="icon-action"
+                                    disabled={index === 0}
+                                    onClick={() => moveProduct(product.code, -1)}
+                                    title="ขยับขึ้น"
+                                    type="button"
+                                  >
+                                    <ArrowUp size={16} />
+                                  </button>
+                                  <button
+                                    aria-label={`ขยับ ${product.name} ลง`}
+                                    className="icon-action"
+                                    disabled={index === visibleGroupProducts.length - 1}
+                                    onClick={() => moveProduct(product.code, 1)}
+                                    title="ขยับลง"
+                                    type="button"
+                                  >
+                                    <ArrowDown size={16} />
+                                  </button>
+                                  <button
+                                    aria-label={`ลบ ${product.name} ออกจากกลุ่ม`}
+                                    className="icon-action danger"
+                                    onClick={() => removeProduct(product.code)}
+                                    title="ลบออกจากกลุ่ม"
+                                    type="button"
+                                  >
+                                    <Trash2 size={16} />
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );

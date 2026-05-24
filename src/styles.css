@@ -2018,8 +2018,10 @@ th.sticky-col {
 }
 
 .monitor-actions {
+  align-items: center;
   display: flex;
   gap: 5px;
+  flex-wrap: wrap;
   justify-content: flex-start;
 }
 

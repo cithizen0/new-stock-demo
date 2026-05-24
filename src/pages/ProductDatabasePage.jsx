@@ -1,25 +1,14 @@
 import { Plus, Search } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { blankProduct, compareText, getProductAction } from "../data/productStore";
-import { ProductForm } from "../components/ProductForm";
+import { compareText, getProductAction } from "../data/productStore";
 import { ProductMasterForm } from "../components/ProductMasterForm";
 import { ProductTable } from "../components/ProductTable";
 import { parseDate } from "../utils/formatters";
-import { getPrimarySupplier, getSupplierList, supplierListToText } from "../utils/suppliers";
+import { getPrimarySupplier, getSupplierList } from "../utils/suppliers";
+import { statusOptions } from "../data/productFormOptions";
 
 const defaultStatusFilter = "ทั้งหมดไม่รวมเลิกขาย";
-const statusOptions = ["ขายอยู่", "Pre Order", "วัตถุดิบ", "ของแถม", "ทดลองขาย", "สินค้าหมด", "เลิกขาย"];
 const statusFilterOptions = [defaultStatusFilter, "ทั้งหมด", ...statusOptions];
-const taxOptions = ["รวม VAT", "VAT บวกเพิ่ม", "ไม่มี VAT", "ปลอด VAT", "-"];
-const actionOptions = [
-  "เปิดสต็อค",
-  "ตั้งสต็อค",
-  "ปิดสต็อค",
-  "พรีออเดอร์",
-  "ไม่ขาย",
-  "ยังไม่ได้เปิดสต็อค",
-  "ตั้งสต็อค sale",
-];
 
 function compareExpiry(first, second) {
   const firstDate = parseDate(first.expiryDate);
@@ -40,8 +29,8 @@ function compareExpiry(first, second) {
   return firstDate.getTime() - secondDate.getTime();
 }
 
-export function ProductDatabasePage({ productStore }) {
-  const { actions: catalogActions, masterData, products: productItems, createNextCode } = productStore;
+export function ProductDatabasePage({ editingCode, onCreateProduct, onEditProduct, productStore }) {
+  const { actions: catalogActions, masterData, products: productItems } = productStore;
   const { categoryItems, productTypeItems, supplierItems } = masterData;
   const { disableProduct, saveMasterItem, saveProduct: persistProduct } = catalogActions;
 
@@ -54,26 +43,8 @@ export function ProductDatabasePage({ productStore }) {
   const [selectedTax, setSelectedTax] = useState("ทั้งหมด");
   const [selectedAction, setSelectedAction] = useState("ทั้งหมด");
   const [sortConfig, setSortConfig] = useState({ direction: "asc", key: "code" });
-  const [editingCode, setEditingCode] = useState(null);
-  const [formProduct, setFormProduct] = useState(blankProduct);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [masterFormType, setMasterFormType] = useState(null);
   const searchRef = useRef(null);
-
-  const activeCategories = useMemo(
-    () => categoryItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
-    [categoryItems]
-  );
-
-  const activeProductTypes = useMemo(
-    () => productTypeItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
-    [productTypeItems]
-  );
-
-  const activeSuppliers = useMemo(
-    () => supplierItems.filter((item) => item.status === "ใช้งานอยู่").map((item) => item.name),
-    [supplierItems]
-  );
 
   const categories = useMemo(() => ["ทั้งหมด", ...categoryItems.map((item) => item.name)], [categoryItems]);
   const productTypes = useMemo(
@@ -192,49 +163,6 @@ export function ProductDatabasePage({ productStore }) {
     });
   }, []);
 
-  const openCreateForm = useCallback(() => {
-    setEditingCode(null);
-    setFormProduct({
-      ...blankProduct,
-      code: createNextCode(),
-    });
-    setIsFormOpen(true);
-  }, [createNextCode]);
-
-  const openEditForm = useCallback((product) => {
-    setEditingCode(product.code);
-    setFormProduct({
-      ...product,
-      barcode: product.barcode || "",
-      category: product.category || "",
-      productType: product.productType || "",
-      status: product.status || "",
-      tax: product.tax || "",
-      expiryDate: product.expiryDate || "",
-      supplier: product.supplier || "",
-      stockAction: getProductAction(product),
-      tagsText: (product.tags || []).join(", "),
-      suppliersText: supplierListToText(product.suppliers ?? product.supplier),
-    });
-    setIsFormOpen(true);
-  }, []);
-
-  const closeForm = useCallback(() => {
-    setIsFormOpen(false);
-    setEditingCode(null);
-    setFormProduct(blankProduct);
-  }, []);
-
-  const requestCloseForm = useCallback(() => {
-    const actionLabel = editingCode ? "แก้ไขสินค้า" : "เพิ่มสินค้า";
-
-    if (!window.confirm(`ยืนยันยกเลิกการ${actionLabel}ใช่ไหม?`)) {
-      return;
-    }
-
-    closeForm();
-  }, [closeForm, editingCode]);
-
   const openMasterForm = useCallback((type) => {
     setMasterFormType(type);
   }, []);
@@ -243,42 +171,17 @@ export function ProductDatabasePage({ productStore }) {
     setMasterFormType(null);
   }, []);
 
-  const updateFormValue = useCallback((field, value) => {
-    const numberFields = ["stock", "reorderPoint", "cost", "price"];
-    const nextValue = numberFields.includes(field) ? Number(value) : value;
-
-    setFormProduct((current) => ({
-      ...current,
-      [field]: nextValue,
-    }));
-  }, []);
-
-  const submitProduct = useCallback(
-    (event) => {
-      event.preventDefault();
-
-      const actionLabel = editingCode ? "การแก้ไขสินค้า" : "สินค้าใหม่";
-
-      if (!window.confirm(`ยืนยันบันทึก${actionLabel}ใช่ไหม?`)) {
-        return;
-      }
-
-      persistProduct(formProduct, editingCode);
-
-      if (!editingCode) {
-        setSelectedCategory("ทั้งหมด");
-        setSelectedProductType("ทั้งหมด");
-        setSelectedSupplier("ทั้งหมด");
-        setSelectedStockFilter("ทั้งหมด");
-        setSelectedStatus(defaultStatusFilter);
-        setSelectedTax("ทั้งหมด");
-        setSelectedAction("ทั้งหมด");
-      }
-
-      closeForm();
-    },
-    [closeForm, editingCode, formProduct, persistProduct]
-  );
+  const handleCreateProduct = useCallback(() => {
+    onCreateProduct(() => {
+      setSelectedCategory("ทั้งหมด");
+      setSelectedProductType("ทั้งหมด");
+      setSelectedSupplier("ทั้งหมด");
+      setSelectedStockFilter("ทั้งหมด");
+      setSelectedStatus(defaultStatusFilter);
+      setSelectedTax("ทั้งหมด");
+      setSelectedAction("ทั้งหมด");
+    });
+  }, [onCreateProduct]);
 
   const submitMasterItem = useCallback(
     ({ name, status, type }) => {
@@ -325,7 +228,7 @@ export function ProductDatabasePage({ productStore }) {
               <Plus size={18} />
               <span>สร้าง Supplier</span>
             </button>
-            <button className="primary-action" onClick={openCreateForm} type="button">
+            <button className="primary-action" onClick={handleCreateProduct} type="button">
               <Plus size={18} />
               <span>เพิ่มสินค้า</span>
             </button>
@@ -341,22 +244,6 @@ export function ProductDatabasePage({ productStore }) {
             type={masterFormType}
           />
         )}
-
-        <ProductForm
-          activeCategories={activeCategories}
-          activeProductTypes={activeProductTypes}
-          activeSuppliers={activeSuppliers}
-          editingCode={editingCode}
-          formProduct={formProduct}
-          isOpen={isFormOpen}
-          onClose={requestCloseForm}
-          onSubmit={submitProduct}
-          onUpdateValue={updateFormValue}
-          actionOptions={actionOptions}
-          statusOptions={statusOptions}
-          taxOptions={taxOptions}
-          stockReadOnly
-        />
 
         <div className="toolbar">
           <label className="search-box">
@@ -476,7 +363,7 @@ export function ProductDatabasePage({ productStore }) {
           editingCode={editingCode}
           products={sortedProducts}
           onDisableProduct={disableProduct}
-          onEditProduct={openEditForm}
+          onEditProduct={onEditProduct}
           onSort={handleSort}
           sortConfig={sortConfig}
         />
