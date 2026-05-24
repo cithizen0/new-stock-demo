@@ -518,6 +518,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     noteText: "",
     noteType: "warning",
   });
+  const [isNoteFormOpen, setIsNoteFormOpen] = useState(false);
   const inputRef = useRef(null);
   const mergedGroups = useMemo(
     () => mergeMonitorGroups(defaultGroups, defaultGroupOverrides, customGroups),
@@ -811,12 +812,14 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     });
 
     setNoteDraft((current) => ({ ...current, noteText: "" }));
+    setIsNoteFormOpen(false);
     setMessage(`บันทึกหมายเหตุสำหรับ ${selectedNoteProduct.code} แล้ว`);
   }
 
   function selectProductNote(productCode) {
     setSelectedNoteSku(productCode);
     setIsNoteDrawerOpen(true);
+    setIsNoteFormOpen(false);
     setMessage("");
   }
 
@@ -1236,7 +1239,18 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                     <div className="note-drawer-head">
                       <div>
                         <p className="eyebrow">หมายเหตุหน้างาน</p>
-                        <h3>{selectedNoteProduct.name}</h3>
+                        <div className="note-drawer-title-row">
+                          <h3>{selectedNoteProduct.name}</h3>
+                          <button
+                            className="secondary-action note-add-button"
+                            onClick={() => setIsNoteFormOpen((current) => !current)}
+                            type="button"
+                            aria-label={isNoteFormOpen ? "ซ่อนฟอร์ม" : "เพิ่มบันทึก"}
+                            title={isNoteFormOpen ? "ซ่อนฟอร์ม" : "เพิ่มบันทึก"}
+                          >
+                            <Plus size={14} />
+                          </button>
+                        </div>
                         <p>
                           {selectedNoteProduct.code} · {selectedNoteProduct.barcode}
                         </p>
@@ -1251,55 +1265,62 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                       </button>
                     </div>
 
-                    <form className="note-form" onSubmit={handleSaveNote}>
-                      <label>
-                        ประเภท
-                        <select
-                          value={noteDraft.noteType}
-                          onChange={(event) =>
-                            setNoteDraft((current) => ({ ...current, noteType: event.target.value }))
-                          }
-                        >
-                          {skuNoteTypes.map((type) => (
-                            <option key={type.value} value={type.value}>
-                              {type.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                    {isNoteFormOpen && (
+                      <form className="note-form note-form-open" onSubmit={handleSaveNote}>
+                        <div className="note-form-head">
+                          <h4>เพิ่มบันทึก</h4>
+                        </div>
 
-                      <label>
-                        ข้อความหมายเหตุ
-                        <textarea
-                          value={noteDraft.noteText}
-                          onChange={(event) =>
-                            setNoteDraft((current) => ({ ...current, noteText: event.target.value }))
-                          }
-                          placeholder="เช่น กล่องชำรุด / รอเช็กจำนวน / ต้องให้หัวหน้าตรวจ"
-                        />
-                      </label>
+                        <label>
+                          ประเภท
+                          <select
+                            value={noteDraft.noteType}
+                            onChange={(event) =>
+                              setNoteDraft((current) => ({ ...current, noteType: event.target.value }))
+                            }
+                          >
+                            {skuNoteTypes.map((type) => (
+                              <option key={type.value} value={type.value}>
+                                {type.label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
 
-                      <label>
-                        ผู้บันทึก
-                        <input
-                          value={noteDraft.createdBy}
-                          onChange={(event) =>
-                            setNoteDraft((current) => ({ ...current, createdBy: event.target.value }))
-                          }
-                          placeholder="ชื่อพนักงาน"
-                        />
-                      </label>
+                        <label>
+                          ข้อความหมายเหตุ
+                          <textarea
+                            value={noteDraft.noteText}
+                            onChange={(event) =>
+                              setNoteDraft((current) => ({ ...current, noteText: event.target.value }))
+                            }
+                            placeholder="เช่น กล่องชำรุด / รอเช็กจำนวน / ต้องให้หัวหน้าตรวจ"
+                          />
+                        </label>
 
-                      <button className="primary-action" type="submit">
-                        <Plus size={18} />
-                        <span>บันทึกหมายเหตุ</span>
-                      </button>
-                    </form>
+                        <label>
+                          ผู้บันทึก
+                          <input
+                            value={noteDraft.createdBy}
+                            onChange={(event) =>
+                              setNoteDraft((current) => ({ ...current, createdBy: event.target.value }))
+                            }
+                            placeholder="ชื่อพนักงาน"
+                          />
+                        </label>
+
+                        <div className="note-form-actions">
+                          <button className="primary-action" type="submit">
+                            <Plus size={18} />
+                            <span>บันทึกหมายเหตุ</span>
+                          </button>
+                        </div>
+                      </form>
+                    )}
 
                     <section className="note-history">
                       <div className="note-history-head">
                         <div>
-                          <p className="eyebrow">ประวัติ</p>
                           <h4>รายการที่เคยบันทึก</h4>
                         </div>
                         <span>{selectedNotes.length} รายการ</span>

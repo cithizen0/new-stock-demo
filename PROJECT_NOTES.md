@@ -1186,3 +1186,196 @@ Change log:
 Next tasks:
 - ถ้าต้องการให้ตารางกระชับขึ้นอีก อาจลด `Supplier` หรือ `Action` ต่อได้
 - ถ้าดูในจอเล็กแล้วเริ่มแน่นเกินไป ค่อยชั่งว่าจะปรับ responsive rule เพิ่มหรือไม่
+## Session Update 2026-05-24 Monitor Note Drawer History First
+
+Current status:
+- ย้าย `รายการที่เคยบันทึก` ขึ้นไว้ด้านบนของ note drawer แล้ว
+- ซ่อนฟอร์มกรอกหมายเหตุไว้เป็นค่าเริ่มต้น
+- เพิ่มปุ่ม `เพิ่มบันทึก` ไว้ข้างชื่อ SKU เพื่อเปิด/ปิดฟอร์มได้
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ประวัติขึ้นก่อนเพื่ออ่านย้อนหลังได้เร็ว
+- ให้ฟอร์มเพิ่มหมายเหตุซ่อนอยู่เพื่อลดความสูงของ drawer
+- ให้ปุ่มเพิ่มบันทึกอยู่ใกล้ชื่อ SKU เพื่อเข้าถึงง่าย
+
+Change log:
+- เพิ่ม state สำหรับเปิด/ปิดฟอร์มบันทึกหมายเหตุ
+- ย้าย section ประวัติขึ้นก่อนฟอร์ม
+- วางปุ่ม `เพิ่มบันทึก` ในแถวชื่อ SKU
+- ปรับ note drawer เป็น layout แนวตั้งและเพิ่ม style สำหรับปุ่มใหม่
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มปุ่ม `ซ่อนฟอร์ม` หรือ keep-open behavior ให้ชัดกว่านี้
+- พิจารณาเพิ่ม animation เบา ๆ ตอนฟอร์มแสดง/ซ่อนถ้าดูสมควร
+## Session Update 2026-05-24 Monitor Note Add Button Compact
+
+Current status:
+- ย่อปุ่ม `เพิ่มบันทึก` ใน note drawer ให้เป็นปุ่มไอคอน `+` ขนาดเล็กแล้ว
+- ลดขนาดตัวอักษรชื่อ SKU ในหัว note drawer ลงเล็กน้อย
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ปุ่มเพิ่มบันทึกเป็นปุ่มจิ๋วเพื่อไม่แย่งความสนใจจากชื่อ SKU และประวัติ
+- ลดขนาดชื่อ SKU เล็กน้อยให้หัว drawer ดูโปร่งขึ้น
+
+Change log:
+- เปลี่ยนปุ่ม `เพิ่มบันทึก` ให้เหลือเป็นไอคอน `+` อย่างเดียว
+- ปรับ `aria-label` และ `title` ให้ปุ่มยังอ่านได้สำหรับ accessibility
+- ลด font size ของชื่อ SKU ใน note drawer
+
+Next tasks:
+- ถ้าต้องการ อาจลดระยะห่างระหว่างชื่อ SKU กับปุ่มอีกนิด
+- ถ้าดูบนจอเล็กแล้วยังแน่น ค่อยปรับ spacing ของ note drawer เพิ่ม
+## Session Update 2026-05-24 Monitor Note Drawer Compact Header
+
+Current status:
+- เอาหัวข้อ `ประวัติ` ออกแล้วจาก note drawer
+- ย้ายปุ่ม `+` ไปชิดขวาและขยายให้ใหญ่ขึ้นเล็กน้อย
+- เปลี่ยนปุ่ม `+` เป็นสีเขียวตามที่ขอ
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ใช้หัวเรื่อง `รายการที่เคยบันทึก` อย่างเดียวเพื่อให้ UI สั้นและอ่านง่าย
+- ให้ปุ่มเพิ่มบันทึกเป็นสีเขียวเพื่อเน้น action หลักของ drawer
+
+Change log:
+- ลบ eyebrow `ประวัติ` ออกจาก history header
+- ปรับ note add button ให้กว้าง 30px, เป็นสีเขียว และจัดชิดขวา
+- เพิ่ม hover state สำหรับปุ่มเพิ่มบันทึก
+
+Next tasks:
+- ถ้าต้องการ อาจลด gap ระหว่างชื่อ SKU กับปุ่มเพิ่มบันทึกอีกนิด
+- ถ้าดูบนจอเล็กแล้วแน่น ค่อยปรับ responsive spacing เพิ่ม
+## Session Update 2026-05-24 Monitor Note Drawer Top Form
+
+Current status:
+- ปุ่ม `+` ใน note drawer ชิดขวาแล้วและยังเป็นปุ่มเขียว
+- ฟอร์ม `เพิ่มบันทึก` ถูกย้ายขึ้นไปไว้ด้านบนของรายการประวัติเมื่อกดเปิด
+- เพิ่มปุ่ม `ยกเลิก` ในฟอร์มบันทึกหมายเหตุ
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ฟอร์มเพิ่มบันทึกขึ้นบนเพื่อไม่ให้รายการประวัติถูกดันลงไปล่างเกินจำเป็น
+- ให้ปุ่มเพิ่มบันทึกอยู่ชิดขวาที่แถวชื่อ SKU เพื่อกดได้เร็ว
+- ใส่ปุ่มยกเลิกเพื่อปิดฟอร์มโดยไม่ต้องกดปุ่ม `+` ซ้ำ
+
+Change log:
+- ดันปุ่ม `+` ให้ยึดขอบขวาของแถวชื่อ SKU
+- เพิ่มกล่องฟอร์มบันทึกด้านบนของ history เมื่อเปิดใช้งาน
+- เพิ่มปุ่ม `ยกเลิก` ในฟอร์มบันทึก
+- ปรับ style ของ note drawer และ form container ให้เข้ากับ layout ใหม่
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่ม transition เบา ๆ ตอนฟอร์มโผล่/ซ่อน
+- ถ้าดูบนจอเล็กแล้วแน่นเกินไป ค่อยปรับ spacing ของหัว note drawer เพิ่ม
+## Session Update 2026-05-24 Monitor Note Form Buttons Inline
+
+Current status:
+- ย้ายปุ่ม `ยกเลิก` มาอยู่ข้างปุ่ม `บันทึกหมายเหตุ` ในแถวเดียวกันแล้ว
+- ฟอร์มเพิ่มบันทึกยังโผล่เป็นกล่องด้านบนของประวัติเมื่อเปิดใช้งาน
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ปุ่มยกเลิกอยู่ในแถว action เดียวกับปุ่มบันทึก เพื่อใช้พื้นที่แนวนอนให้คุ้มขึ้น
+- ให้ปุ่มบันทึกเป็นปุ่มหลักและยกเลิกเป็นปุ่มรอง
+
+Change log:
+- เพิ่ม `note-form-actions` สำหรับจัดปุ่มในแนวนอน
+- ย้ายปุ่ม `ยกเลิก` ออกจากหัวฟอร์มมาอยู่ข้างปุ่มบันทึกด้านล่าง
+- ปรับ style ให้ปุ่มในแถวเดียวกันมีสัดส่วนชัดเจน
+
+Next tasks:
+- ถ้าต้องการ อาจปรับให้ปุ่มยกเลิกเล็กกว่าปุ่มบันทึกอีกนิดเพื่อเน้น action หลัก
+- ถ้าดูบนจอเล็กแล้วแน่น ค่อยซ้อนปุ่มเป็น column เฉพาะ mobile
+## Session Update 2026-05-24 Monitor Note Drawer Vertical Gap Fix
+
+Current status:
+- ล้าง margin เริ่มต้นของ paragraph ในหัว note drawer แล้ว
+- เป้าหมายคือเอาช่องว่างที่เห็นใต้ชื่อ SKU และเหนือประวัติออกให้ลดลงจริง
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ใช้การ reset margin ของ paragraph ในหัว drawer แทนการเปลี่ยนโครงสร้าง layout ใหญ่ ๆ
+- คงปุ่ม `+` และฟอร์มด้านบนของประวัติไว้ตาม flow เดิม
+
+Change log:
+- เพิ่ม `margin-top: 0` และ `margin-bottom: 0` ให้ paragraph ในหัว note drawer
+- แก้ปัญหาช่องว่างจาก default browser margin ที่ดันประวัติลงไป
+
+Next tasks:
+- ถ้าช่องว่างยังดูเยอะบนจอจริง ค่อยลด `gap` ระหว่างหัว drawer กับ section ถัดไปอีกนิด
+## Session Update 2026-05-24 Monitor Note Drawer Gap Tighten
+
+Current status:
+- ลดช่องว่างแนวตั้งของ note drawer ลงอีก
+- เอา `flex: 1` ออกจาก `note-history` เพื่อไม่ให้ประวัติถูกดันลงไปด้านล่าง
+- ลด `gap` หลักของ note drawer ลงแล้ว
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ประวัติอยู่ชิดหัว drawer มากขึ้นเมื่อฟอร์มไม่ได้เปิด
+- ให้ note history ไม่ยืดกินพื้นที่ว่างที่ไม่จำเป็น
+
+Change log:
+- ปรับ `monitor-note-drawer` gap จาก 14px เป็น 10px
+- เปลี่ยน `note-history` จาก flex growth เป็น content-sized section
+
+Next tasks:
+- ถ้าภาพรวมยังห่างอยู่บนจอจริง ค่อยลด padding บน/ล่างของ drawer อีกนิด
+## Session Update 2026-05-24 Monitor Note Drawer Tighten More
+
+Current status:
+- ลด padding และ gap ของ note drawer ลงอีกระดับแล้ว
+- note drawer ตอนนี้ใช้ padding 10px และ gap 6px
+- ลด gap ของหัว, ฟอร์ม, และ history ให้กระชับขึ้น
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ลด spacing แบบรวมทั้ง drawer แทนการแก้ทีละจุดเล็ก ๆ เพื่อให้ผลเห็นชัดกว่าเดิม
+- คงลำดับฟอร์มและประวัติเดิมไว้ แต่ทำให้ทุกส่วนชิดกันมากขึ้น
+
+Change log:
+- เปลี่ยน `monitor-note-drawer` gap จาก 10px -> 6px
+- เปลี่ยน `monitor-note-drawer` padding จาก 14px -> 10px
+- ลด gap ในหัว drawer, note form, และ note history
+
+Next tasks:
+- ถ้าดูบนจอจริงแล้วยังห่างอยู่ อาจต้องลดขนาดฟอนต์หัวหรือย่อส่วน header อีกขั้น
+## Session Update 2026-05-24 Monitor Note Drawer Edge Tighten
+
+Current status:
+- ดัน layout ของ note drawer ให้ชิดขึ้นอีกระดับแล้ว
+- เอา gap หลักของ drawer ออก และย้ายพื้นที่หายใจไปไว้ใน padding ราย section
+- note drawer ตอนนี้ใช้ padding 0 ที่ตัว container และให้หัว/form/history คุม spacing เอง
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ส่วนหัว ประวัติ และฟอร์มจัด spacing กันเองเพื่อไม่ให้มี gap แฝงจาก container
+- รักษากรอบและความอ่านง่ายไว้ แต่ลดพื้นที่ว่างระหว่าง block ให้ชิดที่สุด
+
+Change log:
+- ปรับ `monitor-note-drawer` เป็น `gap: 0` และ `padding: 0`
+- เพิ่ม padding เฉพาะหัว drawer และ history section แทน
+- ทำให้ form เปิดมี margin ซ้ายขวาเท่ากับ history section
+
+Next tasks:
+- ถ้ายังมีช่องว่างที่มองเห็นอยู่ อาจต้องลด padding ในหัว drawer และ history อีกนิดตามภาพจริง
+## Session Update 2026-05-24 Monitor Note Remove Cancel Button
+
+Current status:
+- เอาปุ่ม `ยกเลิก` ออกจากกล่องเพิ่มบันทึกแล้ว
+- ฟอร์ม note ตอนนี้เหลือ action หลักแค่ `บันทึกหมายเหตุ`
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้การปิดฟอร์มใช้ปุ่ม `+` ด้านบนหรือปุ่มปิด drawer แทน ไม่ต้องมีปุ่มยกเลิกซ้ำในฟอร์ม
+- ลดความรกของแถบ action ในกล่องเพิ่มบันทึก
+
+Change log:
+- ลบปุ่ม `ยกเลิก` ออกจาก note form ทั้งในหัวฟอร์มและแถวปุ่มล่าง
+- ลบ style ที่เกี่ยวกับ `note-cancel-button`
+- คงปุ่ม `บันทึกหมายเหตุ` เป็น action เดียวในฟอร์ม
+
+Next tasks:
+- ถ้าต้องการ อาจปรับปุ่ม `บันทึกหมายเหตุ` ให้กว้างเต็มแถวต่อได้อีกนิด
