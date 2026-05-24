@@ -3,6 +3,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   MessageSquare,
+  Pencil,
   Plus,
   Search,
   SlidersHorizontal,
@@ -580,6 +581,12 @@ function isDuplicateMonitorGroupName(groups, name) {
   return groups.some((group) => group.name.trim().toLowerCase() === name.trim().toLowerCase());
 }
 
+function isDuplicateMonitorGroupNameExceptId(groups, name, excludeId) {
+  return groups.some(
+    (group) => group.id !== excludeId && group.name.trim().toLowerCase() === name.trim().toLowerCase()
+  );
+}
+
 function getNoteCounts(notes, code) {
   const codeNotes = notes.filter((note) => note.sku === code);
   return {
@@ -615,6 +622,11 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     description: "",
     name: "",
   });
+  const [editGroupDraft, setEditGroupDraft] = useState({
+    description: "",
+    name: "",
+  });
+  const [editingGroupId, setEditingGroupId] = useState("");
   const [noteDraft, setNoteDraft] = useState({
     noteText: "",
     noteType: "warning",
@@ -629,6 +641,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const groups = useMemo(() => orderMonitorGroups(mergedGroups, groupOrder), [groupOrder, mergedGroups]);
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) || groups[0] || null;
   const isSelectedGroupAuto = selectedGroup?.source === "auto";
+  const editingGroup = editingGroupId ? groups.find((group) => group.id === editingGroupId) || null : null;
 
   useEffect(() => {
     setVisibleOptionalColumnKeys(readVisibleOptionalColumnKeys(userKey));
@@ -991,6 +1004,80 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     setMessage(`สร้างกลุ่ม ${trimmedName} แล้ว`);
   }
 
+  function startEditingGroup(group) {
+    if (!group || group.source === "auto") {
+      return;
+    }
+
+    setIsAddGroupOpen(false);
+    setEditingGroupId(group.id);
+    setEditGroupDraft({
+      description: group.description || "",
+      name: group.name,
+    });
+    setMessage("");
+  }
+
+  function cancelEditingGroup() {
+    setEditingGroupId("");
+    setEditGroupDraft({
+      description: "",
+      name: "",
+    });
+    setMessage("");
+  }
+
+  function handleUpdateGroup(event) {
+    event.preventDefault();
+
+    if (!editingGroup || editingGroup.source === "auto") {
+      return;
+    }
+
+    const trimmedName = editGroupDraft.name.trim();
+    const trimmedDescription = editGroupDraft.description.trim();
+
+    if (!trimmedName) {
+      setMessage("กรอกชื่อกลุ่มก่อนบันทึก");
+      return;
+    }
+
+    if (isDuplicateMonitorGroupNameExceptId(groups, trimmedName, editingGroup.id)) {
+      setMessage("มีกลุ่มชื่อนี้อยู่แล้ว");
+      return;
+    }
+
+    if (editingGroup.source === "custom") {
+      setCustomGroups((current) =>
+        current.map((group) =>
+          group.id === editingGroup.id
+            ? {
+                ...group,
+                description: trimmedDescription,
+                name: trimmedName,
+              }
+            : group
+        )
+      );
+    } else {
+      setDefaultGroupOverrides((current) => ({
+        ...current,
+        [editingGroup.id]: {
+          ...(current[editingGroup.id] || {}),
+          description: trimmedDescription,
+          name: trimmedName,
+        },
+      }));
+    }
+
+    setEditingGroupId("");
+    setEditGroupDraft({
+      description: "",
+      name: "",
+    });
+    setMessage(`อัปเดตชื่อกลุ่ม ${trimmedName} แล้ว`);
+  }
+
   return (
     <main className="workspace">
       <section className="panel monitor-panel">
@@ -1068,6 +1155,8 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                   className="secondary-action group-add-button"
                   onClick={() => {
                     setIsAddGroupOpen((current) => !current);
+                    setEditingGroupId("");
+                    setEditGroupDraft({ description: "", name: "" });
                     setMessage("");
                   }}
                   type="button"
@@ -1079,6 +1168,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
             </div>
             {isAddGroupOpen && (
               <form className="group-create-form" onSubmit={handleCreateGroup}>
+                <strong className="group-form-title">สร้างกลุ่มใหม่</strong>
                 <label>
                   ชื่อกลุ่ม
                   <input
@@ -1174,6 +1264,17 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
               <div>
                 <div className="monitor-head-title-row">
                   <h2>{selectedGroup?.name || "ยังไม่มีกลุ่มติดตาม"}</h2>
+                  {selectedGroup && !isSelectedGroupAuto && (
+                    <button
+                      aria-label={`แก้ไขชื่อกลุ่ม ${selectedGroup.name}`}
+                      className="icon-action group-edit-button"
+                      onClick={() => startEditingGroup(selectedGroup)}
+                      title="แก้ไขกลุ่ม"
+                      type="button"
+                    >
+                      <Pencil size={12} />
+                    </button>
+                  )}
                 </div>
                 <p>{selectedGroup?.description || "สร้างหรือเลือกกลุ่มเพื่อเริ่มติดตามสินค้า"}</p>
               </div>
@@ -1515,6 +1616,57 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
           </div>
         </div>
       </section>
+      {editingGroup && (
+        <div className="modal-backdrop" role="presentation" onClick={cancelEditingGroup}>
+          <div
+            aria-labelledby="edit-group-dialog-title"
+            aria-modal="true"
+            className="confirm-modal group-edit-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+          >
+            <div className="confirm-modal-head">
+              <div>
+                <strong id="edit-group-dialog-title">แก้ไขกลุ่ม</strong>
+                <p>ปรับชื่อและคำอธิบายของกลุ่มนี้ได้ โดย `id` จะคงเดิม</p>
+              </div>
+              <button className="icon-action" onClick={cancelEditingGroup} title="ปิด" type="button">
+                <X size={16} />
+              </button>
+            </div>
+            <form className="group-edit-dialog-form" onSubmit={handleUpdateGroup}>
+              <label>
+                ชื่อกลุ่ม
+                <input
+                  autoFocus
+                  value={editGroupDraft.name}
+                  onChange={(event) => setEditGroupDraft((current) => ({ ...current, name: event.target.value }))}
+                />
+              </label>
+              <label>
+                คำอธิบาย
+                <input
+                  value={editGroupDraft.description}
+                  onChange={(event) =>
+                    setEditGroupDraft((current) => ({
+                      ...current,
+                      description: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+              <div className="group-create-actions">
+                <button className="secondary-action" onClick={cancelEditingGroup} type="button">
+                  ยกเลิก
+                </button>
+                <button className="primary-action" type="submit">
+                  บันทึก
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -1558,6 +1558,12 @@ th.sticky-col {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
 }
 
+.group-form-title {
+  color: #213142;
+  display: block;
+  font-size: 0.88rem;
+}
+
 .group-create-actions {
   display: flex;
   gap: 6px;
@@ -1640,6 +1646,14 @@ th.sticky-col {
   white-space: nowrap;
 }
 
+.group-edit-button {
+  height: 22px;
+  min-height: 22px;
+  min-width: 22px;
+  padding: 0;
+  width: 22px;
+}
+
 .group-order-actions {
   display: grid;
   gap: 4px;
@@ -1704,6 +1718,69 @@ th.sticky-col {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.modal-backdrop {
+  align-items: center;
+  background: rgba(12, 22, 34, 0.34);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 24px;
+  position: fixed;
+  z-index: 50;
+}
+
+.confirm-modal.group-edit-modal {
+  background: #ffffff;
+  border: 1px solid #dbe4ec;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  display: grid;
+  gap: 14px;
+  max-width: 460px;
+  padding: 16px;
+  width: min(100%, 460px);
+}
+
+.confirm-modal-head {
+  align-items: start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.confirm-modal-head p {
+  color: #667789;
+  font-size: 0.84rem;
+  margin: 4px 0 0;
+}
+
+.group-edit-dialog-form {
+  display: grid;
+  gap: 10px;
+}
+
+.group-edit-dialog-form label {
+  color: #344154;
+  display: grid;
+  font-size: 0.88rem;
+  font-weight: 800;
+  gap: 6px;
+}
+
+.group-edit-dialog-form input {
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  color: #1c2430;
+  min-height: 38px;
+  outline: none;
+  padding: 0 12px;
+}
+
+.group-edit-dialog-form input:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
 }
 
 .monitor-auto-banner {
