@@ -1713,6 +1713,12 @@ th.sticky-col {
   padding: 0 13px;
 }
 
+.barcode-add-form .monitor-save-order-button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
 .monitor-message {
   background: #edf4f4;
   border-top: 1px solid #d9e1ea;
@@ -1747,7 +1753,7 @@ th.sticky-col {
 
 .monitor-table th:nth-child(2),
 .monitor-table td:nth-child(2) {
-  width: 140px;
+  width: 120px;
 }
 
 .monitor-table th:nth-child(3),
@@ -1779,12 +1785,12 @@ th.sticky-col {
 
 .monitor-table th:nth-child(9),
 .monitor-table td:nth-child(9) {
-  width: 96px;
+  width: 84px;
 }
 
 .monitor-table th:nth-child(10),
 .monitor-table td:nth-child(10) {
-  width: 112px;
+  width: 104px;
 }
 
 .monitor-index {

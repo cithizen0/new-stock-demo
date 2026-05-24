@@ -12,7 +12,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate, formatNumber, parseDate } from "../utils/formatters";
 import { skuNoteTypes } from "../data/skuNotes";
-import { getProductAction } from "../data/productStore";
+import { compareText, getProductAction } from "../data/productStore";
 import { StatusBadge } from "../components/StatusBadge";
 import { SupplierCell } from "../components/SupplierCell";
 
@@ -82,14 +82,14 @@ const monitorOptionalColumns = [
     defaultVisible: true,
     key: "expiryDate",
     label: "หมดอายุ",
-    width: 112,
+    width: 104,
     render: (product) => formatDate(product.expiryDate),
   },
   {
     defaultVisible: true,
     key: "location",
     label: "จัดเก็บ",
-    width: 104,
+    width: 84,
     render: (product) => product.location,
   },
   {
@@ -223,6 +223,100 @@ function compareMonitorProducts(first, second) {
   return first.name.localeCompare(second.name, "th", { numeric: true, sensitivity: "base" });
 }
 
+function getMonitorSortValue(product, key) {
+  if (key === "code") {
+    return product.code || "";
+  }
+
+  if (key === "name") {
+    return product.name || "";
+  }
+
+  if (key === "stock") {
+    return product.stock ?? 0;
+  }
+
+  if (key === "category") {
+    return product.category || "";
+  }
+
+  if (key === "productType") {
+    return product.productType || "";
+  }
+
+  if (key === "reorderPoint") {
+    return product.reorderPoint ?? 0;
+  }
+
+  if (key === "supplier") {
+    return product.supplier || "";
+  }
+
+  if (key === "cost") {
+    return product.cost ?? 0;
+  }
+
+  if (key === "expiryDate") {
+    return product.expiryDate || "";
+  }
+
+  if (key === "location") {
+    return product.location || "";
+  }
+
+  if (key === "status") {
+    return product.status || "";
+  }
+
+  if (key === "action") {
+    return getProductAction(product);
+  }
+
+  return "";
+}
+
+function compareMonitorProductsByKey(first, second, key) {
+  if (key === "stock" || key === "reorderPoint" || key === "cost") {
+    return (first[key] ?? 0) - (second[key] ?? 0);
+  }
+
+  if (key === "expiryDate") {
+    const firstExpiry = parseDate(first.expiryDate);
+    const secondExpiry = parseDate(second.expiryDate);
+
+    if (firstExpiry && secondExpiry && firstExpiry.getTime() !== secondExpiry.getTime()) {
+      return firstExpiry.getTime() - secondExpiry.getTime();
+    }
+
+    if (firstExpiry && !secondExpiry) {
+      return -1;
+    }
+
+    if (!firstExpiry && secondExpiry) {
+      return 1;
+    }
+
+    return compareText(first.expiryDate || "", second.expiryDate || "");
+  }
+
+  return compareText(String(getMonitorSortValue(first, key)), String(getMonitorSortValue(second, key)));
+}
+
+function sortMonitorGroupProducts(products, sortConfig) {
+  if (!sortConfig?.key) {
+    return products;
+  }
+
+  return [...products].sort((first, second) => {
+    const result = compareMonitorProductsByKey(first, second, sortConfig.key);
+    return sortConfig.direction === "asc" ? result : -result;
+  });
+}
+
+function isMonitorSortableColumn(key) {
+  return ["category", "productType", "reorderPoint", "supplier", "cost", "expiryDate", "location", "status", "action"].includes(key);
+}
+
 function isPriorityMonitorProduct(product) {
   const expiryDate = parseDate(product.expiryDate);
 
@@ -284,7 +378,7 @@ function createMonitorGroup({ id, name, description, productCodes, source, creat
 function buildDefaultMonitorGroup(items, definition, limit = 8) {
   const productCodes = items
     .filter(definition.predicate)
-    .sort(compareMonitorProducts)
+    .sort((first, second) => compareText(first.code, second.code))
     .slice(0, limit)
     .map((product) => product.code);
 
@@ -399,6 +493,8 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const defaultGroups = useMemo(() => createDefaultMonitorGroups(productItems), [productItems]);
   const [defaultGroupOverrides, setDefaultGroupOverrides] = useState({});
   const [customGroups, setCustomGroups] = useState([]);
+  const [groupSortConfigs, setGroupSortConfigs] = useState({});
+  const [groupDraftOrders, setGroupDraftOrders] = useState({});
   const [selectedGroupId, setSelectedGroupId] = useState(defaultMonitorGroupDefinitions[0]?.id || "");
   const [groupOrder, setGroupOrder] = useState(() =>
     defaultMonitorGroupDefinitions.map((group) => group.id)
@@ -480,11 +576,23 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
 
   const groupProducts = useMemo(
     () =>
-      (selectedGroup?.productCodes || [])
+      (groupDraftOrders[selectedGroup?.id] ?? selectedGroup?.productCodes ?? [])
         .map((code) => productItems.find((product) => product.code === code))
         .filter(Boolean),
-    [productItems, selectedGroup]
+    [groupDraftOrders, productItems, selectedGroup]
   );
+  const selectedGroupSortConfig = selectedGroup ? groupSortConfigs[selectedGroup.id] || null : null;
+  const visibleGroupProducts = useMemo(
+    () => sortMonitorGroupProducts(groupProducts, selectedGroupSortConfig),
+    [groupProducts, selectedGroupSortConfig]
+  );
+  const selectedGroupDraftOrder = selectedGroup
+    ? groupDraftOrders[selectedGroup.id] ?? selectedGroup.productCodes
+    : [];
+  const isSelectedGroupOrderDirty =
+    selectedGroup &&
+    (selectedGroupDraftOrder.length !== selectedGroup.productCodes.length ||
+      selectedGroupDraftOrder.some((code, index) => code !== selectedGroup.productCodes[index]));
 
   const selectedNoteProduct = groupProducts.find((product) => product.code === selectedNoteSku) || null;
   const selectedNotes = selectedNoteProduct
@@ -500,7 +608,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const visibleTableOptionalColumns = visibleDetailColumns;
 
   const monitorTableMinWidth = useMemo(() => {
-    const fixedWidth = 140 + 260 + 112 + 138;
+    const fixedWidth = 120 + 260 + 112 + 138;
     const optionalWidth = visibleTableOptionalColumns.reduce((sum, column) => sum + column.width, 0);
     return fixedWidth + optionalWidth;
   }, [visibleTableOptionalColumns]);
@@ -512,12 +620,90 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     }
   }, [groupProducts, selectedNoteSku]);
 
+  useEffect(() => {
+    if (!selectedGroup) {
+      return;
+    }
+
+    setGroupDraftOrders((current) => {
+      if (current[selectedGroup.id]) {
+        return current;
+      }
+
+      return {
+        ...current,
+        [selectedGroup.id]: selectedGroup.productCodes,
+      };
+    });
+  }, [selectedGroup]);
+
   function updateSelectedGroup(nextCodes) {
     if (!selectedGroup) {
       return;
     }
 
     updateMonitorGroupProductCodes(selectedGroup, nextCodes, setDefaultGroupOverrides, setCustomGroups);
+  }
+
+  function updateSelectedGroupDraft(nextCodes) {
+    if (!selectedGroup) {
+      return;
+    }
+
+    setGroupDraftOrders((current) => ({
+      ...current,
+      [selectedGroup.id]: nextCodes,
+    }));
+  }
+
+  function clearSelectedGroupSort() {
+    if (!selectedGroup) {
+      return;
+    }
+
+    setGroupSortConfigs((current) => {
+      if (!current[selectedGroup.id]) {
+        return current;
+      }
+
+      const nextConfigs = { ...current };
+      delete nextConfigs[selectedGroup.id];
+      return nextConfigs;
+    });
+  }
+
+  function setSelectedGroupSort(key) {
+    if (!selectedGroup) {
+      return;
+    }
+
+    setGroupSortConfigs((current) => {
+      const currentConfig = current[selectedGroup.id];
+      const nextDirection = currentConfig?.key === key && currentConfig.direction === "asc" ? "desc" : "asc";
+
+      return {
+        ...current,
+        [selectedGroup.id]: {
+          key,
+          direction: nextDirection,
+        },
+      };
+    });
+  }
+
+  function saveSelectedGroupOrder() {
+    if (!selectedGroup) {
+      return;
+    }
+
+    if (!window.confirm(`ยืนยันบันทึกลำดับของกลุ่ม ${selectedGroup.name} ใช่ไหม?`)) {
+      return;
+    }
+
+    const nextCodes = selectedGroupDraftOrder;
+    updateSelectedGroup(nextCodes);
+    setMessage("บันทึกลำดับสินค้าในกลุ่มแล้ว");
+    clearSelectedGroupSort();
   }
 
   function addProductToGroup(event) {
@@ -540,7 +726,9 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
       return;
     }
 
-    updateSelectedGroup([...selectedGroup.productCodes, product.code]);
+    const nextCodes = [...selectedGroupDraftOrder, product.code];
+    updateSelectedGroup(nextCodes);
+    updateSelectedGroupDraft(nextCodes);
     setBarcodeInput("");
     setMessage(`เพิ่ม ${product.name} เข้ากลุ่มแล้ว`);
   }
@@ -550,16 +738,19 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
       return;
     }
 
-    const currentIndex = selectedGroup.productCodes.indexOf(productCode);
+    const currentIndex = visibleGroupProducts.findIndex((product) => product.code === productCode);
     const nextIndex = currentIndex + direction;
 
-    if (nextIndex < 0 || nextIndex >= selectedGroup.productCodes.length) {
+    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= visibleGroupProducts.length) {
       return;
     }
 
-    const nextCodes = [...selectedGroup.productCodes];
-    [nextCodes[currentIndex], nextCodes[nextIndex]] = [nextCodes[nextIndex], nextCodes[currentIndex]];
-    updateSelectedGroup(nextCodes);
+    const nextProducts = [...visibleGroupProducts];
+    [nextProducts[currentIndex], nextProducts[nextIndex]] = [nextProducts[nextIndex], nextProducts[currentIndex]];
+    const nextCodes = nextProducts.map((product) => product.code);
+    updateSelectedGroupDraft(nextCodes);
+    clearSelectedGroupSort();
+    setMessage("ย้ายตำแหน่งสินค้าแล้ว รอการบันทึก");
   }
 
   function removeProduct(productCode) {
@@ -573,39 +764,13 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
       return;
     }
 
-    updateSelectedGroup(selectedGroup.productCodes.filter((code) => code !== productCode));
+    const nextCodes = selectedGroupDraftOrder.filter((code) => code !== productCode);
+    updateSelectedGroup(nextCodes);
+    updateSelectedGroupDraft(nextCodes);
 
     if (selectedNoteSku === productCode) {
       setSelectedNoteSku("");
     }
-  }
-
-  function sortSelectedGroupProducts() {
-    if (!selectedGroup) {
-      return;
-    }
-
-    const nextCodes = [...selectedGroup.productCodes].sort((firstCode, secondCode) => {
-      const firstProduct = productItems.find((product) => product.code === firstCode);
-      const secondProduct = productItems.find((product) => product.code === secondCode);
-
-      if (!firstProduct && !secondProduct) {
-        return 0;
-      }
-
-      if (!firstProduct) {
-        return 1;
-      }
-
-      if (!secondProduct) {
-        return -1;
-      }
-
-      return compareMonitorProducts(firstProduct, secondProduct);
-    });
-
-    updateSelectedGroup(nextCodes);
-    setMessage("จัดเรียงสินค้าในกลุ่มแล้ว");
   }
 
   function moveGroup(groupId, direction) {
@@ -871,10 +1036,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                 <p>{selectedGroup?.description || "สร้างหรือเลือกกลุ่มเพื่อเริ่มติดตามสินค้า"}</p>
               </div>
               <div className="monitor-head-actions">
-                <button className="secondary-action" type="button" onClick={sortSelectedGroupProducts}>
-                  <ArrowUpDown size={18} />
-                  <span>จัดเรียงสินค้า</span>
-                </button>
                 <form className="barcode-add-form" onSubmit={addProductToGroup}>
                   <label>
                     เพิ่มสินค้าด้วยรหัส / barcode
@@ -892,6 +1053,15 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                         <Plus size={18} />
                         <span>เพิ่ม</span>
                       </button>
+                      <button
+                        className="secondary-action monitor-save-order-button"
+                        disabled={!isSelectedGroupOrderDirty}
+                        onClick={saveSelectedGroupOrder}
+                        type="button"
+                      >
+                        <ArrowUpDown size={18} />
+                        <span>บันทึกลำดับ</span>
+                      </button>
                     </div>
                   </label>
                 </form>
@@ -906,18 +1076,58 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                   <thead>
                     <tr>
                       {visibleOrderColumn && <th style={{ width: visibleOrderColumn.width }}>{visibleOrderColumn.label}</th>}
-                      <th className="monitor-fixed-th" style={{ width: 140 }}>
-                        รหัส / Barcode
+                      <th className="monitor-fixed-th" style={{ width: 120 }}>
+                        <button
+                          className={
+                            selectedGroupSortConfig?.key === "code" ? "sort-header active" : "sort-header"
+                          }
+                          onClick={() => setSelectedGroupSort("code")}
+                          type="button"
+                        >
+                          <span>รหัส / Barcode</span>
+                          <ArrowUpDown size={14} />
+                        </button>
                       </th>
                       <th className="monitor-fixed-th" style={{ width: 260 }}>
-                        สินค้า
+                        <button
+                          className={
+                            selectedGroupSortConfig?.key === "name" ? "sort-header active" : "sort-header"
+                          }
+                          onClick={() => setSelectedGroupSort("name")}
+                          type="button"
+                        >
+                          <span>สินค้า</span>
+                          <ArrowUpDown size={14} />
+                        </button>
                       </th>
                       <th className="monitor-fixed-th" style={{ width: 112 }}>
-                        คงเหลือ
+                        <button
+                          className={
+                            selectedGroupSortConfig?.key === "stock" ? "sort-header active" : "sort-header"
+                          }
+                          onClick={() => setSelectedGroupSort("stock")}
+                          type="button"
+                        >
+                          <span>คงเหลือ</span>
+                          <ArrowUpDown size={14} />
+                        </button>
                       </th>
                       {visibleTableOptionalColumns.map((column) => (
                         <th key={column.key} style={{ width: column.width }}>
-                          {column.label}
+                          {isMonitorSortableColumn(column.key) ? (
+                            <button
+                              className={
+                                selectedGroupSortConfig?.key === column.key ? "sort-header active" : "sort-header"
+                              }
+                              onClick={() => setSelectedGroupSort(column.key)}
+                              type="button"
+                            >
+                              <span>{column.label}</span>
+                              <ArrowUpDown size={14} />
+                            </button>
+                          ) : (
+                            column.label
+                          )}
                         </th>
                       ))}
                       <th className="monitor-actions-th" style={{ width: 138 }}>
@@ -926,7 +1136,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {groupProducts.map((product, index) => {
+                    {visibleGroupProducts.map((product, index) => {
                       const isStockWarning = product.stock <= product.reorderPoint;
                       const noteCounts = getNoteCounts(noteStore.notes, product.code);
                       const tagsLine = product.tags?.length > 0 ? product.tags.join(", ") : "";
@@ -941,7 +1151,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                       return (
                         <tr className={selectedNoteSku === product.code ? "monitor-row-selected" : ""} key={product.code}>
                           {visibleOrderColumn && <td style={{ width: visibleOrderColumn.width }}>{visibleOrderColumn.render(product, renderContext)}</td>}
-                          <td style={{ width: 140 }}>
+                          <td style={{ width: 120 }}>
                             <strong>{product.code}</strong>
                             <span className="muted">{product.barcode}</span>
                           </td>
@@ -955,7 +1165,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                               </span>
                             )}
                           </td>
-                          <td style={{ width: 112 }}>
+                          <td style={{ width: 104 }}>
                             <span className={isStockWarning ? "stock low" : "stock"}>
                               {product.stock} {product.unit}
                             </span>
@@ -989,7 +1199,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                               <button
                                 aria-label={`ขยับ ${product.name} ลง`}
                                 className="icon-action"
-                                disabled={index === groupProducts.length - 1}
+                                disabled={index === visibleGroupProducts.length - 1}
                                 onClick={() => moveProduct(product.code, 1)}
                                 title="ขยับลง"
                                 type="button"
@@ -1013,7 +1223,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                   </tbody>
                 </table>
 
-                {groupProducts.length === 0 && (
+                {visibleGroupProducts.length === 0 && (
                   <div className="empty-state">
                     <Search size={24} />
                     <p>ยังไม่มีสินค้าในกลุ่มนี้</p>

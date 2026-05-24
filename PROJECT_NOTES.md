@@ -1067,3 +1067,122 @@ Change log:
 
 Next tasks:
 - None for this drawer unless you want a separate always-visible shortcut later.
+## Session Update 2026-05-24 Stock Monitor Header Sort
+
+Current status:
+- เปลี่ยนหน้า Stock Monitor ให้ใช้ sort แบบหัวตารางแทนปุ่ม `จัดเรียงสินค้า` เดิมแล้ว
+- default order ของทุกกลุ่มเริ่มจาก `รหัส` แบบ ascending
+- การ sort ที่หัวตารางเป็นแค่ temporary view state ส่วนลำดับสุดท้ายของกลุ่มยังคงอยู่ใน `productCodes`
+- การย้ายด้วยปุ่มลูกศรในแถวจะเป็นการ commit ลำดับจริงของกลุ่ม และจะล้าง sort ชั่วคราวของกลุ่มนั้น
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- หน้า Product Database ไม่แตะต้องตามที่คุยกัน
+- ให้ Stock Monitor เก็บลำดับ SKU จริงแยกจาก sort state เพื่อรองรับ workflow ที่ user sort ก่อนแล้วค่อย reorder เอง
+- ให้คอลัมน์ `หมายเหตุ` เป็นคอลัมน์ปกติ ไม่เปิดให้ sort
+
+Change log:
+- เอาปุ่ม `จัดเรียงสินค้า` ออกจาก Stock Monitor
+- เพิ่มหัวตารางแบบคลิกเพื่อ sort ใน Stock Monitor
+- เปลี่ยน default order ของกลุ่มเริ่มต้นให้เรียงตาม `รหัส` ก่อน
+- ปรับการ reorder ของแถวให้ใช้ลำดับที่แสดงอยู่แล้ว commit กลับไปเป็นลำดับจริงของกลุ่ม
+- ตรวจ UI จริงผ่าน browser automation แล้วว่า header sort ใช้งานได้และ reorder ยังทำงานต่อได้
+
+Next tasks:
+- ถ้าต้องการ UX เพิ่ม อาจเติมตัวบอกว่า group ไหนกำลังถูก sort ชั่วคราวอยู่
+- พิจารณาว่าจะให้คอลัมน์ไหน sortable เพิ่ม/ลดจากชุดปัจจุบัน
+## Session Update 2026-05-24 Stock Monitor Draft Reorder Save Button
+
+Current status:
+- เปลี่ยน Stock Monitor ให้ปุ่ม `ขยับขึ้น` / `ขยับลง` ปรับเฉพาะลำดับชั่วคราวของกลุ่มก่อน ไม่ commit ทันที
+- เพิ่มปุ่ม `บันทึกลำดับ` แยกต่างหากเพื่อ commit ลำดับ SKU จริงกลับไปที่กลุ่ม
+- sort ด้วยหัวตารางยังคงเป็น temporary view state เหมือนเดิม
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ reorder ของสินค้าในกลุ่มเป็น draft-first workflow
+- ให้การบันทึกเกิดจากปุ่ม `บันทึกลำดับ` เท่านั้น
+- ให้การเพิ่ม/ลบสินค้าอัปเดต draft และ save order ตามเดิมเพื่อไม่ให้ลำดับเพี้ยน
+
+Change log:
+- เพิ่ม state เก็บ draft order แยกจาก saved `productCodes`
+- เปลี่ยนปุ่ม `ขยับขึ้น` / `ขยับลง` ให้แก้ draft อย่างเดียว
+- เพิ่มปุ่ม `บันทึกลำดับ` ในหัวหน้า Stock Monitor
+- ปรับ add/remove ในกลุ่มให้ยึด draft order ปัจจุบัน
+
+Next tasks:
+- ถ้าต้องการ UX เพิ่ม อาจแสดง badge ว่ากลุ่มไหนมีการแก้ไขค้างอยู่ก่อนบันทึก
+- พิจารณาจะให้ปุ่มบันทึกลำดับอยู่ตำแหน่งไหนเหมาะที่สุดบนจอเล็ก
+## Session Update 2026-05-24 Stock Monitor Save Button Alignment
+
+Current status:
+- ย้ายปุ่ม `บันทึกลำดับ` ไปไว้ในแถวเดียวกับปุ่ม `+ เพิ่ม` ในส่วนเพิ่มสินค้าด้วยรหัส / barcode แล้ว
+- ปุ่มยังทำงานเหมือนเดิมคือใช้บันทึกลำดับ draft ของกลุ่มเมื่อผู้ใช้กด
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ปุ่มบันทึกอยู่ชิดกับ action ที่เกี่ยวกับการแก้ไขกลุ่ม เพื่อมองเห็นง่ายและกดสะดวก
+- คงสถานะ disabled ของปุ่มไว้จนกว่าจะมี draft order ที่ต่างจากลำดับที่เซฟแล้ว
+
+Change log:
+- ย้ายปุ่ม `บันทึกลำดับ` จากแถบด้านบนลงมาอยู่ด้านขวาของปุ่ม `+ เพิ่ม`
+- เพิ่ม style เฉพาะให้ปุ่มบันทึกลำดับไม่ยืดเต็มบรรทัด
+
+Next tasks:
+- ถ้าต้องการ อาจปรับ spacing บนจอแคบให้ปุ่มสองตัวไม่แน่นเกินไป
+- พิจารณาว่าจะใส่ข้อความเตือนเมื่อมี draft ค้างบันทึกหรือไม่
+## Session Update 2026-05-24 Stock Monitor Save Confirm
+
+Current status:
+- ปุ่ม `บันทึกลำดับ` ใน Stock Monitor มี confirm ก่อน commit ลำดับจริงแล้ว
+- ข้อความ confirm ระบุชื่อกลุ่มที่กำลังจะบันทึก
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- เพิ่ม confirm เฉพาะจุดที่ commit ลำดับจริง เพื่อกันกดผิดโดยไม่ตั้งใจ
+- ใช้ชื่อกลุ่มในข้อความยืนยันเพื่อให้ผู้ใช้รู้ชัดว่ากำลังบันทึกอะไร
+
+Change log:
+- ใส่ `window.confirm()` ก่อนบันทึกลำดับใน Stock Monitor
+
+Next tasks:
+- ถ้าต้องการ อาจทำ confirm ให้ข้อความละเอียดขึ้น เช่น บอกว่ามีการแก้ลำดับค้างอยู่กี่รายการ
+## Session Update 2026-05-24 Stock Monitor Column Width Trim
+
+Current status:
+- ย่อความกว้างคอลัมน์ `รหัส / Barcode` และ `จัดเก็บ` ใน Stock Monitor ลงอีกนิดแล้ว
+- ปรับทั้งค่าหน้า JSX และ width ใน CSS ให้ตรงกัน
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ปรับเฉพาะ Stock Monitor ไม่แตะหน้า Product Database
+- ลดความกว้างเฉพาะคอลัมน์ที่ขอ เพื่อให้ตารางแน่นน้อยลงแต่ยังอ่านได้
+
+Change log:
+- ลดความกว้างคอลัมน์ `รหัส / Barcode` ใน Stock Monitor จาก 140px เหลือ 128px
+- ลดความกว้างคอลัมน์ `จัดเก็บ` ใน Stock Monitor จาก 104px เหลือ 92px
+- ปรับ `monitorTableMinWidth` และ style selector ที่เกี่ยวข้องให้สอดคล้องกัน
+
+Next tasks:
+- ถ้าต้องการ อาจลดช่อง `หมายเหตุ` หรือ `Action` ต่อได้อีกเล็กน้อย
+- ถ้าดูบนจอเล็กแล้วแน่นไป ค่อยเก็บรายละเอียด responsive เพิ่ม
+## Session Update 2026-05-24 Stock Monitor Column Width Further Trim
+
+Current status:
+- ลดคอลัมน์ `รหัส / Barcode`, `หมดอายุ`, และ `จัดเก็บ` ใน Stock Monitor ลงอีกนิดแล้ว
+- วัด DOM จริงแล้ว width ตอนนี้เป็น `120 / 104 / 84`
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ลดเฉพาะคอลัมน์ใน Stock Monitor ตามที่ขอ ไม่แตะหน้า Product Database
+- ใช้ค่าที่สั้นลงพอให้เห็นผลชัดขึ้นบนหน้าจอ
+
+Change log:
+- ปรับ `รหัส / Barcode` จาก 128px -> 120px
+- ปรับ `หมดอายุ` จาก 112px -> 104px
+- ปรับ `จัดเก็บ` จาก 92px -> 84px
+- อัปเดต `monitorTableMinWidth` และ CSS selector ที่เกี่ยวข้อง
+
+Next tasks:
+- ถ้าต้องการให้ตารางกระชับขึ้นอีก อาจลด `Supplier` หรือ `Action` ต่อได้
+- ถ้าดูในจอเล็กแล้วเริ่มแน่นเกินไป ค่อยชั่งว่าจะปรับ responsive rule เพิ่มหรือไม่
