@@ -1897,3 +1897,22 @@ Change log:
 
 Next tasks:
 - ถ้าต้องการ อาจจดจำค่าช่วงเตือนแยกตาม user หรือเพิ่ม preset อื่นในรอบถัดไป
+
+## Session Update 2026-05-24 Demo Pages Deployment
+
+Current status:
+- เพิ่ม `vite.config.js` ให้ build รองรับ base path ผ่าน `VITE_BASE_PATH`
+- เพิ่ม GitHub Actions workflow สำหรับ deploy demo repo ไป GitHub Pages
+- workflow จะ build ด้วย base path `/new-stock-demo/` และ publish `dist` ไป Pages อัตโนมัติเมื่อ push ไป `main`
+
+Decisions made:
+- ให้ `new-stock-demo` เป็น mirror ของตัวปัจจุบันทั้งโค้ดและฟีเจอร์
+- ใช้ GitHub Actions เป็นวิธี deploy demo เพื่อให้พนักงานเปิดเว็บจริงได้ ไม่ใช่แค่ดู repo source
+
+Change log:
+- Added `vite.config.js` with environment-based base path support
+- Added `.github/workflows/deploy-demo.yml` for GitHub Pages deployment
+
+Next tasks:
+- เปิด repo `new-stock-demo` แล้วตั้ง Settings > Pages ให้ใช้ GitHub Actions ถ้ายังไม่ได้เลือก
+- รอ workflow run แรกจบ แล้วตรวจลิงก์ `https://cithizen0.github.io/new-stock-demo/`
