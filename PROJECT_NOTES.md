@@ -1701,3 +1701,196 @@ Change log:
 Next tasks:
 - ถ้าต้องการ อาจเพิ่มไอคอน/สีแยกให้ปุ่มแก้สินค้าใน Stock Monitor ชัดขึ้นอีกเล็กน้อย
 - ถ้าต้องการ อาจทบทวนความกว้างคอลัมน์ `จัดการ` หลังใช้งานจริงบนจอเล็กและจอใหญ่
+## Session Update 2026-05-24 Product Inventory Model Split
+
+Current status:
+- แยก mock source สำหรับสินค้าออกเป็น product master, inventory balances, stock movements และ product notes แล้ว
+- `products.js` มี `productMasters` ที่ตัด `stock` ออกจาก master data เพื่อเตรียมไป database จริง
+- เพิ่ม `src/data/inventoryBalances.js` สำหรับยอดคงเหลือปัจจุบัน และ `src/data/stockMovements.js` สำหรับ movement log เริ่มต้น
+- `productStore` เก็บ product master กับ inventory balance คนละ state แล้ว hydrate กลับเป็น row สำหรับ UI เดิม
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ `stock` เป็นข้อมูลจาก `inventory_balances` ไม่ใช่ product master โดยตรง
+- ให้ note อยู่เป็นข้อมูลแยกจาก product master ต่อไป และเพิ่ม alias `seedProductNotes` เพื่อสะท้อน model `product_notes`
+- ยังไม่รื้อ UI table ให้อ่าน balance แยกโดยตรงในรอบนี้ เพื่อให้ prototype ทำงานต่อได้และลดความเสี่ยง
+
+Change log:
+- เพิ่ม mock data layer สำหรับ `inventory_balances` และ `stock_movements`
+- ปรับ `productStore` ให้แยก master data กับ balance แล้วประกอบเป็น view model ให้หน้า Product Database และ Stock Monitor
+- ปรับ app wiring ให้ใช้ seed จาก store โดยตรง
+
+Next tasks:
+- ต่อไปเมื่อทำ database/API จริง ให้ใช้ boundary นี้เป็นฐาน: `products`, `product_notes`, `stock_movements`, `inventory_balances`
+- ถ้าจะทำ POS/รับเข้า/เบิกออก ให้เขียนผ่าน `stock_movements` และอัปเดต `inventory_balances` แทนการแก้ `products.stock`
+
+## Session Update 2026-05-24 Stock Monitor Bulk Add Modal
+
+Current status:
+- Stock Monitor มี popup modal สำหรับเพิ่มสินค้าเข้ากลุ่มแบบ batch แล้ว
+- ผู้ใช้วางรหัสสินค้า หรือ barcode ได้หลายรายการในช่องเดียว
+- ระบบแยกผลลัพธ์เป็น `เพิ่มได้ / มีในกลุ่มแล้ว / ซ้ำในรายการ / ไม่พบสินค้า` พร้อม preview ก่อนบันทึก
+- ปุ่ม `+ เพิ่ม` ในกลุ่ม manual และปุ่ม `ยิง barcode` ใช้ modal เดียวกัน
+
+Decisions made:
+- ใช้ modal เดียวกันกับ workflow เพิ่มสินค้าเข้ากลุ่ม เพื่อไม่ให้มีช่องกรอก inline หลายแบบ
+- ให้ preview แสดงสถานะรายการก่อน commit ลงกลุ่มจริง
+- auto group ยังคง read-only และไม่เปิด modal เพิ่มสมาชิก
+
+Change log:
+- เพิ่ม helper parse token สำหรับรหัสสินค้าและ barcode หลายรายการ
+- เพิ่ม popup modal bulk add ใน Stock Monitor พร้อม preview และ summary
+- ปรับปุ่มหัวกลุ่มให้เรียก modal แทนช่อง inline เดิม
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มปุ่ม paste จาก clipboard หรือ drag-drop รายการในรอบถัดไป
+- ถ้าต้องการ อาจปรับข้อความสรุปหลังบันทึกให้ละเอียดขึ้น เช่น บอกจำนวนที่ข้ามเพราะซ้ำหรือไม่พบ
+
+## Session Update 2026-05-24 Stock Monitor Bulk Add Modal Layout Tuning
+
+Current status:
+- modal เพิ่มสินค้าเข้ากลุ่มของ Stock Monitor ปรับเป็น layout 2 คอลัมน์แล้ว
+- ฝั่งซ้ายเป็นช่องกรอกข้อมูลและ summary
+- ฝั่งขวาเป็น preview ตรวจสอบรายการทั้งหมด
+- ปุ่มยืนยันเปลี่ยนข้อความเป็น `เพิ่ม`
+
+Decisions made:
+- แยก input กับ preview ชัดเจนเพื่อให้อ่านง่ายตอนวางหลาย SKU
+- ให้ preview อยู่ฝั่งขวาแบบเต็มแถบ เพื่อมองสถานะรายการได้เร็ว
+
+Change log:
+- ปรับ modal bulk add เป็น 2 คอลัมน์
+- เปลี่ยน label ปุ่มบันทึกเป็น `เพิ่ม`
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่ม keyboard shortcut สำหรับวางรายการหรือปุ่มล้างกล่องข้อความ
+
+## Session Update 2026-05-24 Stock Monitor Bulk Add Modal Square Layout
+
+Current status:
+- modal เพิ่มสินค้าเข้ากลุ่มปรับเป็นกรอบจัตุรัส 1:1 แล้ว
+- ช่องสรุปสถานะของรายการแยกเป็น 4 คอลัมน์ตามสถานะ
+- preview รายการถูกลดความสูงและความหนาแน่นลง
+
+Decisions made:
+- ใช้กรอบ 1:1 เพื่อให้พื้นที่ input กับ preview สมดุลกัน
+- ให้ preview item เล็กลงเพื่อแสดงรายการได้มากขึ้นในพื้นที่เดิม
+
+Change log:
+- ปรับ modal bulk add เป็น square layout
+- ปรับ summary เป็น 4 columns
+- ลด padding/line-height ของรายการ preview
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มปุ่มล้างข้อความ หรือปุ่ม paste รายการจาก clipboard ในรอบถัดไป
+
+## Session Update 2026-05-24 Stock Monitor Bulk Add Modal Preview Balance
+
+Current status:
+- modal bulk add ปรับสัดส่วนใหม่ให้ preview ได้พื้นที่มากขึ้น
+- summary status ถูกย่อความสูงและชิดด้านบนมากขึ้น
+- textarea ฝั่งซ้ายลดความสูงลงเล็กน้อยเพื่อคืนพื้นที่ให้ preview
+
+Decisions made:
+- ให้ preview มีความสำคัญสูงกว่า summary ใน modal นี้ เพราะรายการต้องตรวจหลายบรรทัด
+- summary เป็นข้อมูลประกอบเพื่อยืนยันภาพรวมเท่านั้น จึงควรเล็กและอ่านเร็ว
+
+Change log:
+- ปรับสัดส่วน modal ให้ preview กว้างขึ้น
+- ลด min-height และ padding ของ summary items
+- เปลี่ยน preview list ให้ยืดกินพื้นที่ที่เหลือภายใน panel
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มปุ่มล้างรายการ หรือสั่งวางจาก clipboard ได้ในรอบถัดไป
+
+## Session Update 2026-05-24 Stock Monitor Bulk Add Modal Compact Preview
+
+Current status:
+- modal เพิ่มสินค้าเข้ากลุ่มย่อขนาดกรอบลงอีกแล้ว
+- preview รายการมีพื้นที่มากขึ้นเล็กน้อยและข้อความภายในอ่านง่ายขึ้น
+- summary ยังชิดด้านบนและเตี้ยลงกว่าก่อนหน้า
+
+Decisions made:
+- ลดขนาดกรอบเพื่อให้ modal ดูกระชับขึ้น
+- เพิ่มน้ำหนักตัวอักษรภายใน preview เล็กน้อยเพื่อชดเชยพื้นที่ที่ย่อ
+
+Change log:
+- ลด max width/height ของ modal bulk add
+- เพิ่ม font size ภายใน preview item
+- ลดความสูงของ textarea, summary และรายการ preview
+
+Next tasks:
+- ถ้าต้องการ อาจปรับระยะห่างของ header modal ให้แน่นขึ้นอีก หรือเพิ่มปุ่ม clear text
+
+## Session Update 2026-05-24 Stock Monitor Bulk Add Modal Height and Emphasis
+
+Current status:
+- modal bulk add ถูกลดความสูงลงอีก
+- preview item บรรทัดรองถูกขยายให้เด่นขึ้นเล็กน้อยเพื่ออ่านง่าย
+- summary still compact and pinned near the top
+
+Decisions made:
+- ลดความสูงรวมเพื่อไม่ให้กรอบ modal ดูหนาเกิน
+- เพิ่มน้ำหนัก/ขนาดบรรทัดที่สองใน preview เพื่อชดเชยการลดพื้นที่
+
+Change log:
+- ลด max width/height ของ modal bulk add อีกระดับ
+- ปรับ preview item ให้เตี้ยลง
+- ปรับบรรทัดรองใน preview ให้เด่นขึ้น
+
+Next tasks:
+- ถ้าต้องการ อาจจัด spacing ของ header modal อีกครั้งเพื่อให้หัวกับ body แน่นขึ้น
+
+## Session Update 2026-05-24 Stock Monitor Bulk Add Modal Status Badge Emphasis
+
+Current status:
+- badge สถานะใน preview ของ modal bulk add ถูกขยายให้เด่นขึ้นแล้ว
+- รายการใน preview ยังคงใช้พื้นที่แน่น แต่สถานะอ่านง่ายขึ้น
+
+Decisions made:
+- เพิ่มขนาด badge สถานะโดยไม่เพิ่มความสูงของทั้ง card มากเกินไป
+- คง spacing เดิมของรายการไว้เพื่อไม่ให้ preview หลวม
+
+Change log:
+- เพิ่ม font size และ padding ของ badge สถานะใน preview item
+
+Next tasks:
+- ถ้าต้องการ อาจขยาย badge ของสถานะอื่น ๆ ในหน้าจอเดียวกันให้เป็นมาตรฐานเดียวกันได้
+
+## Session Update 2026-05-24 Stock Monitor Group Search
+
+Current status:
+- Stock Monitor มีช่องค้นหาเฉพาะในกลุ่มที่เปิดอยู่แล้ว
+- ค้นหาได้จาก `code / barcode / name / tag`
+- ถ้าค้นหาแล้วไม่พบ จะขึ้นข้อความ empty state ที่สื่อว่าไม่พบในกลุ่มนี้
+
+Decisions made:
+- จำกัด scope การค้นหาไว้เฉพาะ current group เพื่อให้ workflow ชัดและไม่รก
+- ให้ search รีเซ็ตเมื่อเปลี่ยนกลุ่ม เพื่อไม่ให้คำค้นเดิมไหลไปกลุ่มใหม่
+
+Change log:
+- เพิ่ม search bar เหนือตารางใน Stock Monitor
+- เพิ่ม filter `contains` สำหรับ `code / barcode / name / tag`
+- ปรับ empty state ให้บอกกรณีค้นหาไม่เจอแยกจากกรณีกลุ่มว่าง
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มการจำคำค้นต่อกลุ่ม หรือเพิ่ม supplier search ในรอบถัดไป
+
+## Session Update 2026-05-24 Stock Monitor Expiring Soon Window Filter
+
+Current status:
+- กลุ่ม `เตือนใกล้หมดอายุ` มี dropdown ให้เลือกช่วงเตือนแล้ว
+- เลือกได้ 6 เดือน / 3 เดือน / 1 เดือน
+- เปลี่ยนค่าแล้วสมาชิกของกลุ่มคำนวณใหม่ทันที
+
+Decisions made:
+- ใช้ dropdown เฉพาะกับกลุ่ม `เตือนใกล้หมดอายุ` เท่านั้น
+- ให้ `หมดอายุแล้ว` แยกเป็นกลุ่มพิเศษต่อไป ไม่ปนกับช่วงเตือน
+
+Change log:
+- เพิ่ม state สำหรับช่วงเตือนหมดอายุ
+- ผูก dropdown กับการคำนวณสมาชิกของ auto group
+- ปรับ empty state และ description ให้สะท้อนช่วงที่เลือก
+
+Next tasks:
+- ถ้าต้องการ อาจจดจำค่าช่วงเตือนแยกตาม user หรือเพิ่ม preset อื่นในรอบถัดไป

@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { formatDate, formatNumber, parseDate } from "../utils/formatters";
 import { skuNoteTypes } from "../data/skuNotes";
 import { compareText, getProductAction } from "../data/productStore";
@@ -20,6 +20,11 @@ import { SupplierCell } from "../components/SupplierCell";
 const expiryWarningDays = 90;
 const monitorStoragePrefix = "small-stock:stock-monitor-columns";
 const defaultNotePerformers = ["สมชาย", "สมหญิง", "อรุณ", "พนักงานหน้างาน"];
+const expiringSoonWindowOptions = [
+  { label: "6 เดือน", value: 180 },
+  { label: "3 เดือน", value: 90 },
+  { label: "1 เดือน", value: 30 },
+];
 
 const actionToneMap = {
   "ตั้งสตอค": "setup",
@@ -206,10 +211,10 @@ function isLowStockAutoGroupProduct(product) {
   return product.stock <= product.reorderPoint;
 }
 
-function isExpiryWarningAutoGroupProduct(product) {
+function isExpiryWarningAutoGroupProduct(product, warningDays = expiryWarningDays) {
   const diffDays = getExpiryDiffDays(product);
 
-  return diffDays !== null && diffDays > 0 && diffDays <= expiryWarningDays;
+  return diffDays !== null && diffDays > 0 && diffDays <= warningDays;
 }
 
 function isExpiredAutoGroupProduct(product) {
@@ -225,6 +230,55 @@ function findProductByCodeOrBarcode(items, value) {
     (product) =>
       product.code.toLowerCase() === cleanValue || (product.barcode || "").toLowerCase() === cleanValue
   );
+}
+
+function splitBulkProductTokens(value) {
+  return String(value || "")
+    .split(/[\n,;\t ]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function buildBulkAddPlan(items, existingCodes, rawValue) {
+  const tokens = splitBulkProductTokens(rawValue);
+  const seenCodes = new Set();
+  const existingCodeSet = new Set(existingCodes);
+
+  return tokens.map((token) => {
+    const product = findProductByCodeOrBarcode(items, token);
+
+    if (!product) {
+      return {
+        product: null,
+        status: "missing",
+        token,
+      };
+    }
+
+    if (seenCodes.has(product.code)) {
+      return {
+        product,
+        status: "duplicate",
+        token,
+      };
+    }
+
+    if (existingCodeSet.has(product.code)) {
+      return {
+        product,
+        status: "exists",
+        token,
+      };
+    }
+
+    seenCodes.add(product.code);
+
+    return {
+      product,
+      status: "add",
+      token,
+    };
+  });
 }
 
 function compareMonitorProducts(first, second) {
@@ -414,6 +468,25 @@ const defaultManualMonitorGroupDefinitions = [
   },
 ];
 
+const bulkAddStatusMeta = {
+  add: {
+    className: "success",
+    label: "เพิ่มได้",
+  },
+  duplicate: {
+    className: "warning",
+    label: "ซ้ำในรายการ",
+  },
+  exists: {
+    className: "neutral",
+    label: "มีในกลุ่มแล้ว",
+  },
+  missing: {
+    className: "danger",
+    label: "ไม่พบสินค้า",
+  },
+};
+
 const defaultMonitorGroupDefinitions = [
   ...defaultAutoMonitorGroupDefinitions,
   ...defaultManualMonitorGroupDefinitions,
@@ -443,23 +516,6 @@ function buildAutoMonitorGroup(items, definition) {
     productCodes,
     source: "auto",
   });
-}
-
-function createDefaultMonitorGroups(items) {
-  return defaultMonitorGroupDefinitions.map((definition) =>
-    definition.predicate
-      ? createMonitorGroup({
-          description: definition.description,
-          id: definition.id,
-          name: definition.name,
-          productCodes: items
-            .filter(definition.predicate)
-            .sort((first, second) => compareText(first.code, second.code))
-            .map((product) => product.code),
-          source: definition.mode === "auto" ? "auto" : "default",
-        })
-      : buildAutoMonitorGroup(items, definition)
-  );
 }
 
 function createMonitorGroupId(name) {
@@ -518,7 +574,7 @@ function getDefaultAutoGroupSortConfig(group) {
       : { key: "expiryDate", direction: "asc" };
 }
 
-function getAutoGroupEmptyMessage(group) {
+function getAutoGroupEmptyMessage(group, expiringSoonWindowDays = expiryWarningDays) {
   if (!group) {
     return "ไม่มีสินค้าในกลุ่มนี้";
   }
@@ -528,7 +584,7 @@ function getAutoGroupEmptyMessage(group) {
   }
 
   if (group.id === "expiring-soon") {
-    return "ตอนนี้ไม่มีสินค้าเตือนใกล้หมดอายุ";
+    return `ตอนนี้ไม่มีสินค้าเตือนใกล้หมดอายุในช่วง ${getExpiringSoonWindowLabel(expiringSoonWindowDays)}`;
   }
 
   if (group.id === "expired") {
@@ -600,15 +656,94 @@ function getVisibleOptionalColumns(keys) {
   return monitorOptionalColumns.filter((column) => keySet.has(column.key));
 }
 
+function getMonitorGroupSearchIndex(product) {
+  return [product.code, product.barcode, product.name, ...(product.tags || [])]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+function getExpiringSoonWindowLabel(days) {
+  if (days >= 180) {
+    return "6 เดือน";
+  }
+
+  if (days >= 90) {
+    return "3 เดือน";
+  }
+
+  return "1 เดือน";
+}
+
+function getExpiringSoonWindowDescription(days) {
+  return `สินค้าใกล้หมดอายุในช่วงไม่เกิน ${getExpiringSoonWindowLabel(days)}`;
+}
+
+function createDefaultMonitorGroups(items, expiringSoonWindowDays) {
+  const autoGroups = [
+    createMonitorGroup({
+      description: "สินค้าที่คงเหลือต่ำกว่าจุดเตือน",
+      id: "low-stock",
+      name: "ต่ำกว่าจุดเตือน",
+      productCodes: items
+        .filter(isLowStockAutoGroupProduct)
+        .sort((first, second) => compareText(first.code, second.code))
+        .map((product) => product.code),
+      source: "auto",
+    }),
+    createMonitorGroup({
+      description: getExpiringSoonWindowDescription(expiringSoonWindowDays),
+      id: "expiring-soon",
+      name: "เตือนใกล้หมดอายุ",
+      productCodes: items
+        .filter((product) => isExpiryWarningAutoGroupProduct(product, expiringSoonWindowDays))
+        .sort((first, second) => compareText(first.code, second.code))
+        .map((product) => product.code),
+      source: "auto",
+    }),
+    createMonitorGroup({
+      description: "สินค้าที่หมดอายุแล้ว",
+      id: "expired",
+      name: "หมดอายุแล้ว",
+      productCodes: items
+        .filter(isExpiredAutoGroupProduct)
+        .sort((first, second) => compareText(first.code, second.code))
+        .map((product) => product.code),
+      source: "auto",
+    }),
+  ];
+
+  const manualGroups = defaultManualMonitorGroupDefinitions.map((definition) =>
+    createMonitorGroup({
+      description: definition.description,
+      id: definition.id,
+      name: definition.name,
+      productCodes: items
+        .filter(definition.predicate)
+        .sort((first, second) => compareText(first.code, second.code))
+        .map((product) => product.code),
+      source: "default",
+    })
+  );
+
+  return [...autoGroups, ...manualGroups];
+}
+
 export function StockMonitorPage({ noteStore, onEditProduct, productItems, userKey }) {
-  const defaultGroups = useMemo(() => createDefaultMonitorGroups(productItems), [productItems]);
+  const [expiringSoonWindowDays, setExpiringSoonWindowDays] = useState(expiryWarningDays);
+  const defaultGroups = useMemo(
+    () => createDefaultMonitorGroups(productItems, expiringSoonWindowDays),
+    [expiringSoonWindowDays, productItems]
+  );
   const [defaultGroupOverrides, setDefaultGroupOverrides] = useState({});
   const [customGroups, setCustomGroups] = useState([]);
   const [groupSortConfigs, setGroupSortConfigs] = useState({});
   const [groupDraftOrders, setGroupDraftOrders] = useState({});
   const [selectedGroupId, setSelectedGroupId] = useState(defaultMonitorGroupDefinitions[0]?.id || "");
   const [groupOrder, setGroupOrder] = useState(() => defaultMonitorGroupDefinitions.map((group) => group.id));
-  const [barcodeInput, setBarcodeInput] = useState("");
+  const [isAddProductsModalOpen, setIsAddProductsModalOpen] = useState(false);
+  const [addProductsDraftText, setAddProductsDraftText] = useState("");
+  const [groupSearchText, setGroupSearchText] = useState("");
   const [message, setMessage] = useState("");
   const [selectedNoteSku, setSelectedNoteSku] = useState("");
   const [isNoteDrawerOpen, setIsNoteDrawerOpen] = useState(false);
@@ -633,7 +768,6 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
     performedBy: userKey || "default",
   });
   const [isNoteFormOpen, setIsNoteFormOpen] = useState(false);
-  const inputRef = useRef(null);
   const mergedGroups = useMemo(
     () => mergeMonitorGroups(defaultGroups, defaultGroupOverrides, customGroups),
     [customGroups, defaultGroupOverrides, defaultGroups]
@@ -641,6 +775,7 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
   const groups = useMemo(() => orderMonitorGroups(mergedGroups, groupOrder), [groupOrder, mergedGroups]);
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) || groups[0] || null;
   const isSelectedGroupAuto = selectedGroup?.source === "auto";
+  const isExpiringSoonGroup = selectedGroup?.id === "expiring-soon";
   const editingGroup = editingGroupId ? groups.find((group) => group.id === editingGroupId) || null : null;
 
   useEffect(() => {
@@ -668,6 +803,10 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
       setSelectedGroupId(groups[0].id);
     }
   }, [groups, selectedGroup, selectedGroupId]);
+
+  useEffect(() => {
+    setGroupSearchText("");
+  }, [selectedGroupId]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -713,13 +852,40 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
     ? groupSortConfigs[selectedGroup.id] || getDefaultAutoGroupSortConfig(selectedGroup)
     : null;
   const visibleGroupProducts = useMemo(
-    () => sortMonitorGroupProducts(groupProducts, selectedGroupSortConfig),
-    [groupProducts, selectedGroupSortConfig]
+    () => {
+      const sortedProducts = sortMonitorGroupProducts(groupProducts, selectedGroupSortConfig);
+      const query = groupSearchText.trim().toLowerCase();
+
+      if (!query) {
+        return sortedProducts;
+      }
+
+      return sortedProducts.filter((product) => getMonitorGroupSearchIndex(product).includes(query));
+    },
+    [groupProducts, groupSearchText, selectedGroupSortConfig]
   );
   const selectedGroupDraftOrder =
     selectedGroup?.source === "auto"
       ? selectedGroup?.productCodes ?? []
       : groupDraftOrders[selectedGroup?.id] ?? selectedGroup?.productCodes ?? [];
+  const addProductsPlan = useMemo(
+    () => buildBulkAddPlan(productItems, selectedGroupDraftOrder, addProductsDraftText),
+    [addProductsDraftText, productItems, selectedGroupDraftOrder]
+  );
+  const addProductsSummary = useMemo(() => {
+    const summary = {
+      add: 0,
+      duplicate: 0,
+      exists: 0,
+      missing: 0,
+    };
+
+    for (const entry of addProductsPlan) {
+      summary[entry.status] += 1;
+    }
+
+    return summary;
+  }, [addProductsPlan]);
   const isSelectedGroupOrderDirty =
     selectedGroup?.source !== "auto" &&
     (selectedGroupDraftOrder.length !== selectedGroup.productCodes.length ||
@@ -744,6 +910,7 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
     const optionalWidth = visibleTableOptionalColumns.reduce((sum, column) => sum + column.width, 0);
     return fixedWidth + optionalWidth;
   }, [visibleTableOptionalColumns]);
+  const isGroupSearchActive = groupSearchText.trim().length > 0;
 
   useEffect(() => {
     if (selectedNoteSku && !groupProducts.some((product) => product.code === selectedNoteSku)) {
@@ -842,31 +1009,63 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
     clearSelectedGroupSort();
   }
 
-  function addProductToGroup(event) {
+  function openAddProductsModal() {
+    if (!selectedGroup || selectedGroup.source === "auto") {
+      return;
+    }
+
+    setAddProductsDraftText("");
+    setIsAddProductsModalOpen(true);
+  }
+
+  function closeAddProductsModal() {
+    setIsAddProductsModalOpen(false);
+    setAddProductsDraftText("");
+  }
+
+  function requestCloseAddProductsModal() {
+    if (!addProductsDraftText.trim()) {
+      closeAddProductsModal();
+      return;
+    }
+
+    if (!window.confirm("ยืนยันยกเลิกการเพิ่มสินค้าเข้ากลุ่มใช่ไหม?")) {
+      return;
+    }
+
+    closeAddProductsModal();
+  }
+
+  function submitAddProductsModal(event) {
     event.preventDefault();
 
     if (!selectedGroup || selectedGroup.source === "auto") {
       return;
     }
 
-    const product = findProductByCodeOrBarcode(productItems, barcodeInput);
+    const addableCodes = addProductsPlan
+      .filter((entry) => entry.status === "add" && entry.product)
+      .map((entry) => entry.product.code);
 
-    if (!product) {
-      setMessage("ไม่พบสินค้าจากรหัสหรือ barcode นี้");
+    if (addableCodes.length === 0) {
+      setMessage("ไม่พบรายการที่เพิ่มเข้ากลุ่มได้");
       return;
     }
 
-    if (selectedGroup.productCodes.includes(product.code)) {
-      setMessage(`${product.name} อยู่ในกลุ่มนี้แล้ว`);
-      setBarcodeInput("");
-      return;
-    }
+    const nextCodes = [
+      ...selectedGroupDraftOrder,
+      ...addableCodes.filter((code) => !selectedGroupDraftOrder.includes(code)),
+    ];
 
-    const nextCodes = [...selectedGroupDraftOrder, product.code];
     updateSelectedGroup(nextCodes);
     updateSelectedGroupDraft(nextCodes);
-    setBarcodeInput("");
-    setMessage(`เพิ่ม ${product.name} เข้ากลุ่มแล้ว`);
+    setMessage(
+      `เพิ่ม ${addableCodes.length} รายการเข้ากลุ่มแล้ว` +
+        (addProductsSummary.missing > 0 || addProductsSummary.duplicate > 0 || addProductsSummary.exists > 0
+          ? ` (พบไม่ตรง/ซ้ำ ${addProductsSummary.missing + addProductsSummary.duplicate + addProductsSummary.exists} รายการ)`
+          : "")
+    );
+    closeAddProductsModal();
   }
 
   function moveProduct(productCode, direction) {
@@ -1088,7 +1287,7 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
             </h1>
           </div>
           <div className="panel-actions monitor-panel-actions">
-            <button className="secondary-action" onClick={() => inputRef.current?.focus()} type="button">
+            <button className="secondary-action" onClick={openAddProductsModal} type="button">
               <Search size={18} />
               <span>ยิง barcode</span>
             </button>
@@ -1279,45 +1478,179 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
                 <p>{selectedGroup?.description || "สร้างหรือเลือกกลุ่มเพื่อเริ่มติดตามสินค้า"}</p>
               </div>
               <div className="monitor-head-actions">
-                {isSelectedGroupAuto ? (
-                  <div className="monitor-auto-banner">
-                    <span>ระบบอัปเดตสมาชิกกลุ่มนี้อัตโนมัติ</span>
+                <div className="monitor-search-bar monitor-search-bar-inline">
+                  <label className="monitor-search-field">
+                    <Search size={16} />
+                    <input
+                      aria-label="ค้นหาในกลุ่มนี้"
+                      onChange={(event) => setGroupSearchText(event.target.value)}
+                      placeholder="ค้นหาในกลุ่มนี้ด้วย code / barcode / name / tag"
+                      value={groupSearchText}
+                    />
+                  </label>
+                  <div className="monitor-search-meta">
+                    <span>
+                      แสดง {visibleGroupProducts.length} / {groupProducts.length} รายการ
+                    </span>
+                    {isGroupSearchActive && (
+                      <button
+                        className="secondary-action monitor-search-clear"
+                        onClick={() => setGroupSearchText("")}
+                        type="button"
+                      >
+                        ล้างคำค้น
+                      </button>
+                    )}
                   </div>
-                ) : (
-                  <form className="barcode-add-form" onSubmit={addProductToGroup}>
-                    <label>
-                      เพิ่มสินค้าด้วยรหัส / barcode
-                      <div>
-                        <input
-                          ref={inputRef}
-                          value={barcodeInput}
-                          onChange={(event) => {
-                            setBarcodeInput(event.target.value);
-                            setMessage("");
-                          }}
-                          placeholder="เช่น 8851001000012 หรือ P-10001"
-                        />
-                        <button className="primary-action" type="submit">
-                          <Plus size={18} />
-                          <span>เพิ่ม</span>
-                        </button>
-                        <button
-                          className="secondary-action monitor-save-order-button"
-                          disabled={!isSelectedGroupOrderDirty}
-                          onClick={saveSelectedGroupOrder}
-                          type="button"
+                </div>
+
+                {isSelectedGroupAuto ? (
+                  isExpiringSoonGroup ? (
+                    <div className="monitor-auto-banner monitor-expiry-banner">
+                      <span>ระบบอัปเดตสมาชิกกลุ่มนี้อัตโนมัติ</span>
+                      <label className="monitor-expiry-filter">
+                        <span>ช่วงเตือน</span>
+                        <select
+                          onChange={(event) => setExpiringSoonWindowDays(Number(event.target.value))}
+                          value={expiringSoonWindowDays}
                         >
-                          <ArrowUpDown size={18} />
-                          <span>บันทึกลำดับ</span>
-                        </button>
-                      </div>
-                    </label>
-                  </form>
+                          {expiringSoonWindowOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  ) : (
+                    <div className="monitor-auto-banner">
+                      <span>ระบบอัปเดตสมาชิกกลุ่มนี้อัตโนมัติ</span>
+                    </div>
+                  )
+                ) : (
+                  <div className="monitor-add-actions">
+                    <button className="primary-action" onClick={openAddProductsModal} type="button">
+                      <Plus size={18} />
+                      <span>เพิ่ม</span>
+                    </button>
+                    <button
+                      className="secondary-action monitor-save-order-button"
+                      disabled={!isSelectedGroupOrderDirty}
+                      onClick={saveSelectedGroupOrder}
+                      type="button"
+                    >
+                      <ArrowUpDown size={18} />
+                      <span>บันทึกลำดับ</span>
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
 
             {message && <div className="monitor-message">{message}</div>}
+
+            {isAddProductsModalOpen && selectedGroup && !isSelectedGroupAuto && (
+              <div className="modal-backdrop" role="presentation">
+                <div
+                  aria-labelledby="add-products-dialog-title"
+                  aria-modal="true"
+                  className="confirm-modal monitor-add-modal"
+                  role="dialog"
+                >
+                  <div className="confirm-modal-head">
+                    <div>
+                      <strong id="add-products-dialog-title">เพิ่มสินค้าเข้ากลุ่ม</strong>
+                      <p>วางรหัสสินค้า หรือ barcode หลายรายการได้พร้อมกัน</p>
+                    </div>
+                    <button className="icon-action" onClick={requestCloseAddProductsModal} title="ปิด" type="button">
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  <form className="monitor-add-form" onSubmit={submitAddProductsModal}>
+                    <div className="monitor-add-modal-grid">
+                      <div className="monitor-add-modal-inputs">
+                        <label>
+                          รหัสสินค้า / barcode
+                          <textarea
+                            autoFocus
+                            value={addProductsDraftText}
+                            onChange={(event) => setAddProductsDraftText(event.target.value)}
+                            placeholder="เช่น 0001&#10;8851149983516&#10;0014, 8859228234207"
+                          />
+                        </label>
+
+                        <div className="monitor-add-hint">
+                          แยกได้ด้วยบรรทัดใหม่, comma, ช่องว่าง หรือ tab
+                        </div>
+
+                        <div className="monitor-add-summary">
+                          <span className="monitor-add-summary-item">
+                            <strong>{addProductsSummary.add}</strong>
+                            <small>รายการจะเพิ่มได้</small>
+                          </span>
+                          <span className="monitor-add-summary-item">
+                            <strong>{addProductsSummary.exists}</strong>
+                            <small>มีในกลุ่มแล้ว</small>
+                          </span>
+                          <span className="monitor-add-summary-item">
+                            <strong>{addProductsSummary.duplicate}</strong>
+                            <small>ซ้ำในรายการ</small>
+                          </span>
+                          <span className="monitor-add-summary-item">
+                            <strong>{addProductsSummary.missing}</strong>
+                            <small>ไม่พบสินค้า</small>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="monitor-add-preview">
+                        <div className="monitor-add-preview-head">
+                          <strong>ตรวจสอบก่อนบันทึก</strong>
+                          <span>{addProductsPlan.length} รายการ</span>
+                        </div>
+
+                        <div className="monitor-add-preview-list">
+                          {addProductsPlan.length > 0 ? (
+                            addProductsPlan.map((entry, index) => {
+                              const meta = bulkAddStatusMeta[entry.status] || bulkAddStatusMeta.missing;
+
+                              return (
+                                <div
+                                  className={`monitor-add-preview-item ${meta.className}`}
+                                  key={`${entry.token}-${index}`}
+                                >
+                                  <div className="monitor-add-preview-main">
+                                    <strong>{entry.token}</strong>
+                                    <span>{meta.label}</span>
+                                  </div>
+                                  <small>
+                                    {entry.product
+                                      ? `${entry.product.code} · ${entry.product.name}`
+                                      : "ไม่พบสินค้าในระบบ"}
+                                  </small>
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <div className="monitor-add-preview-empty">วางรหัสสินค้า หรือ barcode ลงในช่องด้านบน</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="group-create-actions">
+                      <button className="secondary-action" onClick={requestCloseAddProductsModal} type="button">
+                        ยกเลิก
+                      </button>
+                      <button className="primary-action" disabled={addProductsSummary.add === 0} type="submit">
+                        เพิ่ม
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
 
             <div className={isNoteDrawerOpen ? "monitor-body note-drawer-open" : "monitor-body"}>
               <div className="table-wrap monitor-table-wrap">
@@ -1480,7 +1813,13 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
                 {visibleGroupProducts.length === 0 && (
                   <div className="empty-state">
                     <Search size={24} />
-                    <p>{isSelectedGroupAuto ? getAutoGroupEmptyMessage(selectedGroup) : "ยังไม่มีสินค้าในกลุ่มนี้"}</p>
+                    <p>
+                      {isSelectedGroupAuto
+                        ? getAutoGroupEmptyMessage(selectedGroup, expiringSoonWindowDays)
+                        : isGroupSearchActive
+                          ? "ไม่พบสินค้าที่ตรงคำค้นในกลุ่มนี้"
+                          : "ยังไม่มีสินค้าในกลุ่มนี้"}
+                    </p>
                   </div>
                 )}
               </div>
