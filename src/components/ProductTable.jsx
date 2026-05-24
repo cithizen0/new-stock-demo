@@ -131,10 +131,10 @@ function ProductTableView({ editingCode, onDisableProduct, onEditProduct, onSort
             <th>ภาษี</th>
             <th>ราคาขาย</th>
             <th>{renderSortHeader("expiryDate", "หมดอายุ")}</th>
-            <th>จัดเก็บ</th>
+            <th className="storage-cell">จัดเก็บ</th>
             <th>สถานะ</th>
             <th>Action</th>
-            <th>จัดการ</th>
+            <th className="manage-cell">จัดการ</th>
           </tr>
         </thead>
         <tbody>
@@ -190,14 +190,14 @@ function ProductTableView({ editingCode, onDisableProduct, onEditProduct, onSort
                     {formatDate(product.expiryDate)}
                   </span>
                 </td>
-                <td>{product.location}</td>
+                <td className="storage-cell">{product.location}</td>
                 <td>
                   <StatusBadge product={product} />
                 </td>
                 <td>
                   <span className={`action-badge ${actionTone}`}>{stockAction}</span>
                 </td>
-                <td>
+                <td className="manage-cell">
                   <details className="manage-dropdown" open={openMenuCode === product.code}>
                     <summary
                       className="manage-button"

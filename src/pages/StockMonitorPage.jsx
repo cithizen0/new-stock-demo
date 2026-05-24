@@ -1507,7 +1507,7 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
                 {isSelectedGroupAuto ? (
                   isExpiringSoonGroup ? (
                     <div className="monitor-auto-banner monitor-expiry-banner">
-                      <span>ระบบอัปเดตสมาชิกกลุ่มนี้อัตโนมัติ</span>
+                      <span>ระบบอัปเดต sku อัตโนมัติ</span>
                       <label className="monitor-expiry-filter">
                         <span>ช่วงเตือน</span>
                         <select
@@ -1524,7 +1524,7 @@ export function StockMonitorPage({ noteStore, onEditProduct, productItems, userK
                     </div>
                   ) : (
                     <div className="monitor-auto-banner">
-                      <span>ระบบอัปเดตสมาชิกกลุ่มนี้อัตโนมัติ</span>
+                      <span>ระบบอัปเดต sku อัตโนมัติ</span>
                     </div>
                   )
                 ) : (

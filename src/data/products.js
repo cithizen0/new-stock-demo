@@ -177,7 +177,9 @@ const supplierOverrides = {
   "0125": ["หจก. วีวัน คอมเมิร์ซ", "ร้านเจริญทรัพย์ซัพพลาย", "บริษัท บลูสกาย อินเตอร์เทรด จำกัด"],
 };
 
-export const productsWithSuppliers = products.map((product) => {
+export const productMasters = products.map(({ stock, ...product }) => product);
+
+export const productsWithSuppliers = productMasters.map((product) => {
   const suppliers = supplierOverrides[product.code];
 
   if (!suppliers) {

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Sidebar } from "./components/Sidebar";
 import { ProductForm } from "./components/ProductForm";
-import { productsWithSuppliersAndTags as products } from "./data/products";
 import { blankProduct, getProductAction, useProductStore } from "./data/productStore";
 import { actionOptions, statusOptions, taxOptions } from "./data/productFormOptions";
 import { LoginPage } from "./pages/LoginPage";
@@ -28,7 +27,7 @@ function App() {
   const [activePage, setActivePage] = useState("products");
   const [currentUserKey, setCurrentUserKey] = useState("default");
   const [productEditor, setProductEditor] = useState(null);
-  const productStore = useProductStore(products);
+  const productStore = useProductStore();
   const noteStore = useSkuNotesStore(seedSkuNotes);
 
   function openProductEditor(product, options = {}) {

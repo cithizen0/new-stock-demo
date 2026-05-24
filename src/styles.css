@@ -837,7 +837,7 @@ td span {
 
 table {
   border-collapse: collapse;
-  min-width: 1850px;
+  min-width: 1910px;
   table-layout: fixed;
   width: 100%;
 }
@@ -967,9 +967,26 @@ td:nth-child(14) {
   width: 138px;
 }
 
-th:nth-child(15),
-td:nth-child(15) {
-  width: 92px;
+.storage-cell {
+  min-width: 136px;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+th.storage-cell,
+td.storage-cell {
+  width: 136px;
+}
+
+.manage-cell {
+  min-width: 88px;
+  white-space: nowrap;
+}
+
+th.manage-cell,
+td.manage-cell {
+  width: 88px;
 }
 
 th {

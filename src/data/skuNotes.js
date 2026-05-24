@@ -51,6 +51,8 @@ export const seedSkuNotes = [
   },
 ];
 
+export const seedProductNotes = seedSkuNotes;
+
 function getNextNoteId(notes) {
   const nextNumber = notes.reduce((highest, note) => {
     const match = String(note.id).match(/(\d+)$/);

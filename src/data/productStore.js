@@ -1,5 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { productsWithSuppliersAndTags as seedProducts } from "./products";
+import {
+  createInventoryBalanceFromProduct,
+  hydrateProductsWithBalances,
+  seedInventoryBalances,
+} from "./inventoryBalances";
+import { seedStockMovements } from "./stockMovements";
 import { getSupplierList, normalizeSupplierList } from "../utils/suppliers";
 
 export const blankProduct = {
@@ -44,6 +50,7 @@ export function createMasterItems(items, field, getValues) {
 
 export function getProductAction(product) {
   const normalizedAction = normalizeStockAction(product.stockAction);
+  const onHand = Number(product.stock) || 0;
 
   if (normalizedAction) {
     return normalizedAction;
@@ -57,7 +64,7 @@ export function getProductAction(product) {
     return "พรีออเดอร์";
   }
 
-  if (product.stock <= 0) {
+  if (onHand <= 0) {
     return "ตั้งสต็อค";
   }
 
@@ -102,16 +109,17 @@ function normalizeStockAction(value) {
 
 function prepareProductForSave(product) {
   const { suppliersText, tagsText, ...productData } = product;
+  const masterProductData = stripInventoryFields(productData);
   const suppliers = normalizeSupplierList(suppliersText);
 
   return {
-    ...productData,
-    category: cleanFormValue(productData.category),
-    productType: cleanFormValue(productData.productType),
-    status: cleanFormValue(productData.status),
-    tax: cleanFormValue(productData.tax),
-    expiryDate: cleanFormValue(productData.expiryDate),
-    stockAction: normalizeStockAction(productData.stockAction),
+    ...masterProductData,
+    category: cleanFormValue(masterProductData.category),
+    productType: cleanFormValue(masterProductData.productType),
+    status: cleanFormValue(masterProductData.status),
+    tax: cleanFormValue(masterProductData.tax),
+    expiryDate: cleanFormValue(masterProductData.expiryDate),
+    stockAction: normalizeStockAction(masterProductData.stockAction),
     supplier: suppliers[0] || "",
     suppliers,
     tags: tagsText
@@ -121,8 +129,20 @@ function prepareProductForSave(product) {
   };
 }
 
-export function useProductStore(initialProducts = seedProducts) {
-  const [products, setProducts] = useState(initialProducts);
+function stripInventoryFields(product) {
+  const { inventoryBalance, stock, ...masterProduct } = product;
+
+  return masterProduct;
+}
+
+export function useProductStore(initialProducts = seedProducts, initialBalances = seedInventoryBalances) {
+  const [productMasters, setProductMasters] = useState(() => initialProducts.map(stripInventoryFields));
+  const [inventoryBalances, setInventoryBalances] = useState(initialBalances);
+  const [stockMovements] = useState(seedStockMovements);
+  const products = useMemo(
+    () => hydrateProductsWithBalances(productMasters, inventoryBalances),
+    [inventoryBalances, productMasters]
+  );
   const [categoryItems, setCategoryItems] = useState(() => createMasterItems(initialProducts, "category"));
   const [productTypeItems, setProductTypeItems] = useState(() =>
     createMasterItems(initialProducts, "productType")
@@ -135,12 +155,26 @@ export function useProductStore(initialProducts = seedProducts) {
     const savedProduct = prepareProductForSave(draftProduct);
     const savedSuppliers = getSupplierList(savedProduct);
 
-    setProducts((current) => {
+    setProductMasters((current) => {
       if (editingCode) {
         return current.map((product) => (product.code === editingCode ? savedProduct : product));
       }
 
       return [savedProduct, ...current];
+    });
+
+    setInventoryBalances((current) => {
+      if (editingCode) {
+        return current.map((balance) =>
+          balance.sku === editingCode ? { ...balance, sku: savedProduct.code } : balance
+        );
+      }
+
+      if (current.some((balance) => balance.sku === savedProduct.code)) {
+        return current;
+      }
+
+      return [createInventoryBalanceFromProduct(draftProduct), ...current];
     });
 
     if (savedSuppliers.length > 0) {
@@ -175,7 +209,7 @@ export function useProductStore(initialProducts = seedProducts) {
       return false;
     }
 
-    setProducts((current) =>
+    setProductMasters((current) =>
       current.map((item) =>
         item.code === product.code ? { ...item, status: "เลิกขาย", stockAction: "ไม่ขาย" } : item
       )
@@ -213,10 +247,23 @@ export function useProductStore(initialProducts = seedProducts) {
         productTypeItems,
         supplierItems,
       },
+      inventoryBalances,
       products,
-      setProducts,
+      productMasters,
+      stockMovements,
       createNextCode: () => createNextCode(products),
     }),
-    [categoryItems, disableProduct, products, productTypeItems, saveMasterItem, saveProduct, supplierItems]
+    [
+      categoryItems,
+      disableProduct,
+      inventoryBalances,
+      productMasters,
+      products,
+      productTypeItems,
+      saveMasterItem,
+      saveProduct,
+      stockMovements,
+      supplierItems,
+    ]
   );
 }
