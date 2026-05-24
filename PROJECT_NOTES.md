@@ -1405,3 +1405,22 @@ Checkpoint:
 - Version: v2026-05-24-monitor-note-performer-dropdown_dd38c24
 - Commit: dd38c24 (Add monitor note performer dropdown)
 - Backup: version-backups/v2026-05-24-monitor-note-performer-dropdown_dd38c24/snapshot.zip
+## Session Update 2026-05-24 Monitor Note Badge Red Emphasis
+
+Current status:
+- คอลัมน์ `หมายเหตุ` ใน Stock Monitor ทำให้ SKU ที่มีหมายเหตุเด่นขึ้นเป็นโทนแดงแล้ว
+- ปุ่มหมายเหตุที่มีรายการใช้สีพื้น/ขอบ/ข้อความแบบ red accent ชัดขึ้น
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ใช้สีแดงเฉพาะ badge ที่มีหมายเหตุ เพื่อแยกจากสถานะอื่นและให้สแกนตาได้เร็ว
+- คง badge ปกติไว้เป็นโทนกลาง เพื่อให้ SKU ที่ไม่มีหมายเหตุไม่เด่นเกินความจำเป็น
+
+Change log:
+- ปรับ `.note-badge-active` ให้เป็น gradient โทนแดง
+- ปรับ border และ shadow ของ note badge ที่ active ให้ชัดขึ้น
+- ปรับ highlight ของแถวที่ถูกเลือกให้เข้ากับโทนแดงของหมายเหตุ
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มตัวเลข badge แบบสีแดงเข้มขึ้นอีกในกรณีที่มีหลายหมายเหตุ
+- ถ้าต้องการให้สแกนตาง่ายขึ้นกว่าเดิม อาจเปลี่ยน icon หรือเพิ่ม dot indicator

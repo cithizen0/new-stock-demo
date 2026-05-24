@@ -1849,8 +1849,8 @@ th.sticky-col {
 }
 
 tbody tr.monitor-row-selected .note-badge {
-  border-color: #7dd3fc;
-  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.28);
+  border-color: #fca5a5;
+  box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.2);
 }
 
 tbody tr.monitor-row-selected .monitor-index {
@@ -1873,9 +1873,11 @@ tbody tr.monitor-row-selected .monitor-index {
 }
 
 .note-badge-active {
-  background: #ecfeff;
-  border-color: #7dd3fc;
-  color: #0369a1;
+  background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+  border-color: #f87171;
+  color: #b91c1c;
+  box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.18);
+  font-weight: 700;
 }
 
 .monitor-note-drawer {
@@ -2239,6 +2241,10 @@ tbody tr.monitor-row-selected .monitor-index {
   .note-badge {
     min-width: 48px;
     padding: 0 9px;
+  }
+
+  .note-badge-active {
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.14);
   }
 
   .column-setting-item {
