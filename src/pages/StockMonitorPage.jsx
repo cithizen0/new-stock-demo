@@ -1159,7 +1159,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                   <tbody>
                     {visibleGroupProducts.map((product, index) => {
                       const isStockWarning = product.stock <= product.reorderPoint;
-                      const noteCounts = getNoteCounts(noteStore.notes, product.code);
                       const tagsLine = product.tags?.length > 0 ? product.tags.join(", ") : "";
                       const renderContext = {
                         getNoteCounts: (code) => getNoteCounts(noteStore.notes, code),
@@ -1198,15 +1197,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                           ))}
                           <td style={{ width: 138 }}>
                             <div className="monitor-actions">
-                              <button
-                                aria-label={`เปิดหมายเหตุ ${product.name}`}
-                                className={noteCounts.total > 0 ? "icon-action note-action-active" : "icon-action"}
-                                onClick={() => selectProductNote(product.code)}
-                                title="หมายเหตุ"
-                                type="button"
-                              >
-                                <MessageSquare size={16} />
-                              </button>
                               <button
                                 aria-label={`ขยับ ${product.name} ขึ้น`}
                                 className="icon-action"
