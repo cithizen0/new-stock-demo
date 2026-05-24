@@ -39,6 +39,16 @@ export const seedSkuNotes = [
     isActive: false,
     resolvedAt: "2026-05-20T08:45:00.000Z",
   },
+  {
+    id: "note-004",
+    sku: "0017",
+    noteText: "กลิ่นนี้ใกล้หมดอายุและสต็อกต่ำ ให้ติดตามการเคลียร์คงเหลือก่อน",
+    noteType: "follow_up",
+    createdAt: "2026-05-23T14:10:00.000Z",
+    createdBy: "สมหญิง",
+    performedBy: "สมหญิง",
+    isActive: true,
+  },
 ];
 
 function getNextNoteId(notes) {

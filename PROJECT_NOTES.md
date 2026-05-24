@@ -1500,3 +1500,19 @@ Change log:
 Next tasks:
 - ถ้าต้องการ อาจจัดลำดับ sidebar ให้ auto groups อยู่บนสุดเสมอ แล้ว manual groups ต่อท้าย
 - ถ้าจะต่อยอด อาจใส่ตัวอักษรหรือคำอธิบายเพิ่มว่า sidebar ด้านไหนเป็น auto group
+## Session Update 2026-05-24 Monitor Auto Group Note Highlight Seed Data
+
+Current status:
+- เพิ่ม active note ตัวอย่างให้ SKU ใน auto groups แล้ว เพื่อให้คอลัมน์ `หมายเหตุ` แสดงไฮไลท์สีแดงได้จริงในข้อมูล demo
+- ยังคงกติกาเดิมว่า ถ้าหมายเหตุของ SKU ถูกปิดหมดแล้ว จะไม่ขึ้นไฮไลท์สีแดง
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ไม่เปลี่ยน logic ไฮไลท์ของ note badge เพราะ logic เดิมถูกต้องอยู่แล้ว
+- แก้ที่ seed demo data ให้มี active note อยู่ใน auto groups เพื่อให้การแสดงผลตรงกับการใช้งานหน้า demo
+
+Change log:
+- เพิ่ม seed note ใหม่ให้ SKU `0017` ซึ่งอยู่ใน auto groups และมีสถานะ active
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่ม note ตัวอย่างในกลุ่ม `หมดอายุแล้ว` เมื่อมีสินค้า demo ที่หมดอายุจริง

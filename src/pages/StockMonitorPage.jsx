@@ -1140,7 +1140,6 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                   >
                     <span className="group-button-label">
                       <strong>{group.name}</strong>
-                      {group.source === "auto" && <span className="group-mode-badge auto">อัตโนมัติ</span>}
                     </span>
                   </button>
                   <div className="group-order-actions">
@@ -1175,14 +1174,12 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
               <div>
                 <div className="monitor-head-title-row">
                   <h2>{selectedGroup?.name || "ยังไม่มีกลุ่มติดตาม"}</h2>
-                  {isSelectedGroupAuto && <span className="group-mode-badge auto">อัตโนมัติ</span>}
                 </div>
                 <p>{selectedGroup?.description || "สร้างหรือเลือกกลุ่มเพื่อเริ่มติดตามสินค้า"}</p>
               </div>
               <div className="monitor-head-actions">
                 {isSelectedGroupAuto ? (
                   <div className="monitor-auto-banner">
-                    <span className="group-mode-badge auto">อัตโนมัติ</span>
                     <span>ระบบอัปเดตสมาชิกกลุ่มนี้อัตโนมัติ</span>
                   </div>
                 ) : (
