@@ -350,7 +350,7 @@ function isMonitorSortableColumn(key) {
   return ["category", "productType", "reorderPoint", "supplier", "cost", "expiryDate", "location", "status", "action"].includes(key);
 }
 
-const defaultMonitorGroupDefinitions = [
+const defaultAutoMonitorGroupDefinitions = [
   {
     description: "สินค้าที่คงเหลือต่ำกว่าจุดเตือน",
     id: "low-stock",
@@ -386,6 +386,38 @@ const defaultMonitorGroupDefinitions = [
   },
 ];
 
+const defaultManualMonitorGroupDefinitions = [
+  {
+    description: "สินค้ากลุ่มสกินแคร์และอาหารเสริมที่ทีมต้องเช็กบ่อย",
+    id: "skincare",
+    name: "สกินแคร์ / อาหารเสริม",
+    predicate: (product) => product.category === "สกินแคร์",
+  },
+  {
+    description: "กลุ่มน้ำหอมและสินค้าที่เกี่ยวกับ JANUA",
+    id: "fragrance",
+    name: "น้ำหอม JANUA",
+    predicate: (product) => product.category === "น้ำหอม",
+  },
+  {
+    description: "สินค้ากลุ่มช่องปากสำหรับทวนสต็อกและวันหมดอายุ",
+    id: "oral",
+    name: "ช่องปาก / WonderSmile",
+    predicate: (product) => product.category === "ช่องปาก",
+  },
+  {
+    description: "กลุ่มสินค้าอุปกรณ์เสริมที่หยิบใช้งานบ่อย",
+    id: "accessories",
+    name: "อุปกรณ์เสริม",
+    predicate: (product) => product.category === "อุปกรณ์เสริม",
+  },
+];
+
+const defaultMonitorGroupDefinitions = [
+  ...defaultAutoMonitorGroupDefinitions,
+  ...defaultManualMonitorGroupDefinitions,
+];
+
 function createMonitorGroup({ id, name, description, productCodes, source, createdAt = null }) {
   return {
     createdAt,
@@ -413,7 +445,20 @@ function buildAutoMonitorGroup(items, definition) {
 }
 
 function createDefaultMonitorGroups(items) {
-  return defaultMonitorGroupDefinitions.map((definition) => buildAutoMonitorGroup(items, definition));
+  return defaultMonitorGroupDefinitions.map((definition) =>
+    definition.predicate
+      ? createMonitorGroup({
+          description: definition.description,
+          id: definition.id,
+          name: definition.name,
+          productCodes: items
+            .filter(definition.predicate)
+            .sort((first, second) => compareText(first.code, second.code))
+            .map((product) => product.code),
+          source: definition.mode === "auto" ? "auto" : "default",
+        })
+      : buildAutoMonitorGroup(items, definition)
+  );
 }
 
 function createMonitorGroupId(name) {
@@ -438,8 +483,26 @@ function createCustomMonitorGroup(name, description) {
   });
 }
 
-function mergeMonitorGroups(defaultGroups, customGroups) {
-  return [...defaultGroups, ...customGroups];
+function mergeMonitorGroups(defaultGroups, defaultOverrides, customGroups) {
+  const mergedDefaultGroups = defaultGroups.map((group) => {
+    if (group.source !== "default") {
+      return group;
+    }
+
+    const override = defaultOverrides[group.id];
+
+    if (!override) {
+      return group;
+    }
+
+    return createMonitorGroup({
+      ...group,
+      ...override,
+      source: "default",
+    });
+  });
+
+  return [...mergedDefaultGroups, ...customGroups];
 }
 
 function getDefaultAutoGroupSortConfig(group) {
@@ -494,11 +557,22 @@ function reconcileMonitorGroupOrder(groups, currentOrder) {
   return [...keptOrder, ...missingIds];
 }
 
-function updateMonitorGroupProductCodes(group, nextCodes, setCustomGroups) {
+function updateMonitorGroupProductCodes(group, nextCodes, setDefaultGroupOverrides, setCustomGroups) {
   if (group.source === "custom") {
     setCustomGroups((current) =>
       current.map((entry) => (entry.id === group.id ? { ...entry, productCodes: nextCodes } : entry))
     );
+    return;
+  }
+
+  if (group.source === "default") {
+    setDefaultGroupOverrides((current) => ({
+      ...current,
+      [group.id]: {
+        ...(current[group.id] || {}),
+        productCodes: nextCodes,
+      },
+    }));
   }
 }
 
@@ -521,6 +595,7 @@ function getVisibleOptionalColumns(keys) {
 
 export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const defaultGroups = useMemo(() => createDefaultMonitorGroups(productItems), [productItems]);
+  const [defaultGroupOverrides, setDefaultGroupOverrides] = useState({});
   const [customGroups, setCustomGroups] = useState([]);
   const [groupSortConfigs, setGroupSortConfigs] = useState({});
   const [groupDraftOrders, setGroupDraftOrders] = useState({});
@@ -548,8 +623,8 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const [isNoteFormOpen, setIsNoteFormOpen] = useState(false);
   const inputRef = useRef(null);
   const mergedGroups = useMemo(
-    () => mergeMonitorGroups(defaultGroups, customGroups),
-    [customGroups, defaultGroups]
+    () => mergeMonitorGroups(defaultGroups, defaultGroupOverrides, customGroups),
+    [customGroups, defaultGroupOverrides, defaultGroups]
   );
   const groups = useMemo(() => orderMonitorGroups(mergedGroups, groupOrder), [groupOrder, mergedGroups]);
   const selectedGroup = groups.find((group) => group.id === selectedGroupId) || groups[0] || null;
@@ -613,9 +688,9 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const groupProducts = useMemo(
     () => {
       const productCodes =
-        selectedGroup?.source === "manual"
-          ? groupDraftOrders[selectedGroup?.id] ?? selectedGroup?.productCodes ?? []
-          : selectedGroup?.productCodes ?? [];
+        selectedGroup?.source === "auto"
+          ? selectedGroup?.productCodes ?? []
+          : groupDraftOrders[selectedGroup?.id] ?? selectedGroup?.productCodes ?? [];
 
       return productCodes.map((code) => productItems.find((product) => product.code === code)).filter(Boolean);
     },
@@ -629,11 +704,11 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     [groupProducts, selectedGroupSortConfig]
   );
   const selectedGroupDraftOrder =
-    selectedGroup?.source === "manual"
-      ? groupDraftOrders[selectedGroup.id] ?? selectedGroup.productCodes
-      : selectedGroup?.productCodes ?? [];
+    selectedGroup?.source === "auto"
+      ? selectedGroup?.productCodes ?? []
+      : groupDraftOrders[selectedGroup?.id] ?? selectedGroup?.productCodes ?? [];
   const isSelectedGroupOrderDirty =
-    selectedGroup?.source === "manual" &&
+    selectedGroup?.source !== "auto" &&
     (selectedGroupDraftOrder.length !== selectedGroup.productCodes.length ||
       selectedGroupDraftOrder.some((code, index) => code !== selectedGroup.productCodes[index]));
 
@@ -669,7 +744,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
       return;
     }
 
-    if (selectedGroup.source !== "manual") {
+    if (selectedGroup.source === "auto") {
       return;
     }
 
@@ -686,15 +761,15 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }, [selectedGroup]);
 
   function updateSelectedGroup(nextCodes) {
-    if (!selectedGroup || selectedGroup.source !== "manual") {
+    if (!selectedGroup || selectedGroup.source === "auto") {
       return;
     }
 
-    updateMonitorGroupProductCodes(selectedGroup, nextCodes, setCustomGroups);
+    updateMonitorGroupProductCodes(selectedGroup, nextCodes, setDefaultGroupOverrides, setCustomGroups);
   }
 
   function updateSelectedGroupDraft(nextCodes) {
-    if (!selectedGroup || selectedGroup.source !== "manual") {
+    if (!selectedGroup || selectedGroup.source === "auto") {
       return;
     }
 
@@ -740,7 +815,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }
 
   function saveSelectedGroupOrder() {
-    if (!selectedGroup || selectedGroup.source !== "manual") {
+    if (!selectedGroup || selectedGroup.source === "auto") {
       return;
     }
 
@@ -757,7 +832,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   function addProductToGroup(event) {
     event.preventDefault();
 
-    if (!selectedGroup || selectedGroup.source !== "manual") {
+    if (!selectedGroup || selectedGroup.source === "auto") {
       return;
     }
 
@@ -782,7 +857,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }
 
   function moveProduct(productCode, direction) {
-    if (!selectedGroup || selectedGroup.source !== "manual") {
+    if (!selectedGroup || selectedGroup.source === "auto") {
       return;
     }
 
@@ -802,7 +877,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   }
 
   function removeProduct(productCode) {
-    if (!selectedGroup || selectedGroup.source !== "manual") {
+    if (!selectedGroup || selectedGroup.source === "auto") {
       return;
     }
 

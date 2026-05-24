@@ -1480,3 +1480,23 @@ Change log:
 Next tasks:
 - ถ้าต้องการ อาจเพิ่มคำอธิบาย/ไอคอนใน sidebar ว่ากลุ่มไหนเป็น auto group
 - ถ้าจะต่อยอด อาจเชื่อม auto group กับข้อมูล backend จริงเพื่อ re-evaluate อัตโนมัติ
+## Session Update 2026-05-24 Stock Monitor Auto Groups and Manual Groups Restored
+
+Current status:
+- Stock Monitor กลับมาแสดงกลุ่มปกติเดิมควบคู่กับ 3 auto groups แล้ว
+- auto groups ยังคงเป็น read-only และติด badge โทนส้ม
+- manual default groups เดิมกลับมาใช้งานได้ตามปกติ
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ auto groups อยู่ร่วมกับ manual groups แทนการแทนที่กันทั้งหมด
+- คงการแยก visual cue สำหรับ auto groups ไว้ แต่ไม่ให้กระทบกลุ่มปกติ
+
+Change log:
+- คืน default manual groups: `สกินแคร์ / อาหารเสริม`, `น้ำหอม JANUA`, `ช่องปาก / WonderSmile`, `อุปกรณ์เสริม`
+- แยกการคำนวณกลุ่มเป็น auto group source และ default group source
+- คืนการแก้สมาชิกกลุ่มปกติให้ทำงานเหมือนเดิม ขณะที่ auto group ยังอ่านอย่างเดียว
+
+Next tasks:
+- ถ้าต้องการ อาจจัดลำดับ sidebar ให้ auto groups อยู่บนสุดเสมอ แล้ว manual groups ต่อท้าย
+- ถ้าจะต่อยอด อาจใส่ตัวอักษรหรือคำอธิบายเพิ่มว่า sidebar ด้านไหนเป็น auto group
