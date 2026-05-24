@@ -1401,3 +1401,7 @@ Change log:
 Next tasks:
 - ต่อระบบ user/role จริง เพื่อให้ dropdown ผู้ปฏิบัติดึงรายชื่อจากฐานข้อมูล
 - ถ้าระบบ login พร้อม ค่อยผูกชื่อแสดงผลกับ display name ของผู้ใช้จริง
+Checkpoint:
+- Version: v2026-05-24-monitor-note-performer-dropdown_dd38c24
+- Commit: dd38c24 (Add monitor note performer dropdown)
+- Backup: version-backups/v2026-05-24-monitor-note-performer-dropdown_dd38c24/snapshot.zip
