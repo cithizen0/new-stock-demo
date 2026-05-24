@@ -1441,3 +1441,19 @@ Change log:
 
 Next tasks:
 - ถ้าต้องการอาจย่อความกว้างคอลัมน์ `จัดการ` ลงอีกนิดหลังตัดปุ่มออก
+## Session Update 2026-05-24 Monitor Note Badge Active Only
+
+Current status:
+- คอลัมน์ `หมายเหตุ` ใน Stock Monitor แสดงโทนแดงเฉพาะ SKU ที่ยังมีหมายเหตุ active อยู่
+- ถ้าหมายเหตุถูกปิดหมดแล้ว badge จะกลับเป็นโทนปกติ
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ใช้ `active` เป็นตัวตัดสินการไฮไลท์ แทน `total` เพื่อไม่ให้รายการที่ปิดหมดแล้วยังดูเหมือนค้างสถานะ
+- คงจำนวนหมายเหตุที่แสดงบน badge ไว้เหมือนเดิม เพื่อบอกว่ายังมีประวัติอยู่
+
+Change log:
+- เปลี่ยนเงื่อนไข `note-badge-active` จาก `noteCounts.total > 0` เป็น `noteCounts.active > 0`
+
+Next tasks:
+- ถ้าต้องการ อาจแยกสี badge เพิ่มอีกแบบสำหรับ `มีประวัติแต่ปิดหมดแล้ว`

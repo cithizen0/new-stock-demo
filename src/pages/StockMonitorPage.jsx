@@ -122,7 +122,7 @@ const monitorOptionalColumns = [
 
       return (
         <button
-          className={noteCounts.total > 0 ? "note-badge note-badge-active" : "note-badge"}
+          className={noteCounts.active > 0 ? "note-badge note-badge-active" : "note-badge"}
           onClick={() => context.onSelectNote(product.code)}
           type="button"
           title="ดูหมายเหตุ"
