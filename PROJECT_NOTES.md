@@ -1457,3 +1457,26 @@ Change log:
 
 Next tasks:
 - ถ้าต้องการ อาจแยกสี badge เพิ่มอีกแบบสำหรับ `มีประวัติแต่ปิดหมดแล้ว`
+## Session Update 2026-05-24 Stock Monitor Auto Groups 3
+
+Current status:
+- Stock Monitor เปลี่ยน default groups เป็น 3 กลุ่มอัตโนมัติแล้ว: `ต่ำกว่าจุดเตือน`, `เตือนใกล้หมดอายุ`, `หมดอายุแล้ว`
+- กลุ่มอัตโนมัติเป็น read-only และไฮไลท์โทนส้มเพื่อแยกจากกลุ่ม manual
+- `หมดอายุแล้ว` ไม่ไปโผล่ใน `เตือนใกล้หมดอายุ`
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- ให้ SKU เดียวกันอยู่ได้หลายกลุ่มถ้าเข้าเงื่อนไขหลายข้อ
+- ให้กลุ่มออโต้คำนวณสมาชิกเองทั้งหมด และไม่ให้ action แก้ membership เช่น เพิ่ม/ลบ/ย้ายสินค้า
+- ใช้โทนส้มเป็น visual cue ของ auto group เพื่อแยกจากกลุ่ม manual
+
+Change log:
+- แทน default manual category groups ด้วย 3 auto groups
+- เพิ่มเงื่อนไข expiry warning ที่ 90 วัน
+- ซ่อนฟอร์มเพิ่มสินค้าและปุ่มแก้ลำดับเมื่อเลือก auto group
+- ปิด action แก้สมาชิกในคอลัมน์จัดการสำหรับ auto group และแสดง badge read-only
+- เพิ่ม empty state เฉพาะกลุ่มให้ตรงกับเงื่อนไขแต่ละกลุ่ม
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มคำอธิบาย/ไอคอนใน sidebar ว่ากลุ่มไหนเป็น auto group
+- ถ้าจะต่อยอด อาจเชื่อม auto group กับข้อมูล backend จริงเพื่อ re-evaluate อัตโนมัติ

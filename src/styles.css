@@ -1603,6 +1603,34 @@ th.sticky-col {
   width: 100%;
 }
 
+.group-button.auto {
+  background: #fff8eb;
+  border-color: #f6c273;
+}
+
+.group-button-label {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.group-mode-badge {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 3px 7px;
+}
+
+.group-mode-badge.auto {
+  background: #fff0d6;
+  border: 1px solid #f6c273;
+  color: #a16207;
+}
+
 .group-button strong {
   display: block;
   font-size: 0.9rem;
@@ -1629,6 +1657,12 @@ th.sticky-col {
   background: #e8f5ef;
   border-color: #84c7b5;
   color: #0f513f;
+}
+
+.group-button.active.auto {
+  background: #fff0d6;
+  border-color: #f6c273;
+  color: #8a4b00;
 }
 
 .monitor-content {
@@ -1663,6 +1697,40 @@ th.sticky-col {
   flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
+}
+
+.monitor-head-title-row {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.monitor-auto-banner {
+  align-items: center;
+  background: #fff8eb;
+  border: 1px solid #f6c273;
+  border-radius: 10px;
+  color: #8a4b00;
+  display: inline-flex;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.group-readonly-badge {
+  align-items: center;
+  background: #fff0d6;
+  border: 1px solid #f6c273;
+  border-radius: 999px;
+  color: #8a4b00;
+  display: inline-flex;
+  font-size: 0.72rem;
+  font-weight: 800;
+  justify-content: center;
+  min-height: 28px;
+  min-width: 80px;
+  padding: 0 10px;
 }
 
 .monitor-head h2 {
@@ -2245,6 +2313,10 @@ tbody tr.monitor-row-selected .monitor-index {
 
   .note-badge-active {
     box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.14);
+  }
+
+  .monitor-head-title-row {
+    align-items: start;
   }
 
   .column-setting-item {
