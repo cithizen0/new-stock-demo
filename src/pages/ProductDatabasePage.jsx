@@ -225,6 +225,16 @@ export function ProductDatabasePage({ productStore }) {
     setFormProduct(blankProduct);
   }, []);
 
+  const requestCloseForm = useCallback(() => {
+    const actionLabel = editingCode ? "แก้ไขสินค้า" : "เพิ่มสินค้า";
+
+    if (!window.confirm(`ยืนยันยกเลิกการ${actionLabel}ใช่ไหม?`)) {
+      return;
+    }
+
+    closeForm();
+  }, [closeForm, editingCode]);
+
   const openMasterForm = useCallback((type) => {
     setMasterFormType(type);
   }, []);
@@ -246,6 +256,13 @@ export function ProductDatabasePage({ productStore }) {
   const submitProduct = useCallback(
     (event) => {
       event.preventDefault();
+
+      const actionLabel = editingCode ? "การแก้ไขสินค้า" : "สินค้าใหม่";
+
+      if (!window.confirm(`ยืนยันบันทึก${actionLabel}ใช่ไหม?`)) {
+        return;
+      }
+
       persistProduct(formProduct, editingCode);
 
       if (!editingCode) {
@@ -332,7 +349,7 @@ export function ProductDatabasePage({ productStore }) {
           editingCode={editingCode}
           formProduct={formProduct}
           isOpen={isFormOpen}
-          onClose={closeForm}
+          onClose={requestCloseForm}
           onSubmit={submitProduct}
           onUpdateValue={updateFormValue}
           actionOptions={actionOptions}

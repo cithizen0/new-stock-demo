@@ -525,7 +525,6 @@ td span {
   width: 16px;
 }
 
-.product-form,
 .master-form {
   background: #f8fbfc;
   border-top: 1px solid #e4ebf1;
@@ -535,6 +534,31 @@ td span {
   max-height: min(42vh, 430px);
   overflow: auto;
   padding: clamp(16px, 2vw, 20px);
+}
+
+.product-form {
+  min-width: 0;
+}
+
+.product-form-modal {
+  background: #f8fbfc;
+  border: 1px solid #dbe4ec;
+  border-radius: 20px;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+  display: grid;
+  gap: 16px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(88vh, 920px);
+  max-width: min(1120px, calc(100vw - 32px));
+  overflow: hidden;
+  padding: clamp(16px, 2vw, 20px);
+  width: 100%;
+}
+
+.product-form-body {
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
 }
 
 .form-head {
