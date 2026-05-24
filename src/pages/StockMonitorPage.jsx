@@ -18,6 +18,7 @@ import { SupplierCell } from "../components/SupplierCell";
 
 const expirySoonDays = 30;
 const monitorStoragePrefix = "small-stock:stock-monitor-columns";
+const defaultNotePerformers = ["สมชาย", "สมหญิง", "อรุณ", "พนักงานหน้างาน"];
 
 const actionToneMap = {
   "ตั้งสตอค": "setup",
@@ -182,6 +183,10 @@ function formatNoteDate(value) {
 
 function getNoteTypeLabel(value) {
   return skuNoteTypes.find((item) => item.value === value)?.label || "ข้อมูล";
+}
+
+function getNotePerformerOptions(userKey) {
+  return Array.from(new Set([userKey, ...defaultNotePerformers].filter(Boolean)));
 }
 
 function findProductByCodeOrBarcode(items, value) {
@@ -514,9 +519,9 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     name: "",
   });
   const [noteDraft, setNoteDraft] = useState({
-    createdBy: "พนักงานหน้างาน",
     noteText: "",
     noteType: "warning",
+    performedBy: userKey || "default",
   });
   const [isNoteFormOpen, setIsNoteFormOpen] = useState(false);
   const inputRef = useRef(null);
@@ -530,6 +535,13 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   useEffect(() => {
     setVisibleOptionalColumnKeys(readVisibleOptionalColumnKeys(userKey));
     setIsColumnMenuOpen(false);
+  }, [userKey]);
+
+  useEffect(() => {
+    setNoteDraft((current) => ({
+      ...current,
+      performedBy: userKey || "default",
+    }));
   }, [userKey]);
 
   useEffect(() => {
@@ -599,6 +611,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
   const selectedNotes = selectedNoteProduct
     ? noteStore.getNotesForSku(selectedNoteProduct.code)
     : [];
+  const notePerformerOptions = useMemo(() => getNotePerformerOptions(userKey), [userKey]);
 
   const visibleOptionalColumns = useMemo(
     () => getVisibleOptionalColumns(visibleOptionalColumnKeys),
@@ -805,13 +818,18 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
     }
 
     noteStore.actions.addNote({
-      createdBy: noteDraft.createdBy,
+      createdBy: userKey || "default",
       noteText,
+      performedBy: noteDraft.performedBy,
       noteType: noteDraft.noteType,
       sku: selectedNoteProduct.code,
     });
 
-    setNoteDraft((current) => ({ ...current, noteText: "" }));
+    setNoteDraft((current) => ({
+      ...current,
+      noteText: "",
+      performedBy: userKey || "default",
+    }));
     setIsNoteFormOpen(false);
     setMessage(`บันทึกหมายเหตุสำหรับ ${selectedNoteProduct.code} แล้ว`);
   }
@@ -1299,14 +1317,19 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                         </label>
 
                         <label>
-                          ผู้บันทึก
-                          <input
-                            value={noteDraft.createdBy}
+                          ผู้ปฏิบัติ
+                          <select
+                            value={noteDraft.performedBy}
                             onChange={(event) =>
-                              setNoteDraft((current) => ({ ...current, createdBy: event.target.value }))
+                              setNoteDraft((current) => ({ ...current, performedBy: event.target.value }))
                             }
-                            placeholder="ชื่อพนักงาน"
-                          />
+                          >
+                            {notePerformerOptions.map((performer) => (
+                              <option key={performer} value={performer}>
+                                {performer}
+                              </option>
+                            ))}
+                          </select>
                         </label>
 
                         <div className="note-form-actions">
@@ -1339,7 +1362,7 @@ export function StockMonitorPage({ noteStore, productItems, userKey }) {
                               <p>{note.noteText}</p>
                               <div className="note-card-meta">
                                 <span>{formatNoteDate(note.createdAt)}</span>
-                                <span>{note.createdBy}</span>
+                                <span>{note.performedBy || note.createdBy}</span>
                               </div>
                               {note.resolvedAt && (
                                 <div className="note-card-meta">

@@ -1,6 +1,6 @@
 # Project Notes
 
-อัปเดตล่าสุด: 2026-05-18
+อัปเดตล่าสุด: 2026-05-24
 
 ## เป้าหมายโปรเจกต์
 
@@ -832,22 +832,22 @@ src/
 
 ### Current status
 
-- �¡��鹢������Թ����͡�ҡ˹�� `Product Database` ����
-- ���� `src/data/productStore.js` �繪�鹡�ҧ����Ѻ state / read-write �ͧ�Թ���
-- `src/main.jsx` ���¡ store ��鹹�������觵�����˹����ҹ᷹��ä�� `productItems` �ç�
-- ˹�� `Product Database` �ѧ��˹�ҷ���� UI/filters/forms ���� ������Ѻ�Դ�ͺ����ͧ�����¹��������ѡ�ͧ����
-- `npm run build` ��ҹ����
+- �¡��鹢������Թ����͡�ҡ˹�� `Product Database` ����
+- ���� `src/data/productStore.js` �繪�鹡�ҧ����Ѻ state / read-write �ͧ�Թ���
+- `src/main.jsx` ���¡ store ��鹹�������觵�����˹����ҹ᷹��ä�� `productItems` �ç�
+- ˹�� `Product Database` �ѧ��˹�ҷ���� UI/filters/forms ���� ������Ѻ�Դ�ͺ����ͧ�����¹��������ѡ�ͧ����
+- `npm run build` ��ҹ����
 
 ### Next tasks
 
-- ����� ����˹�� `Stock Receive` ��� `Stock Issue` ����¡Ѻ��鹢��������ǡѹ
-- �Ԩ�ó��¡ master data / product repository �͡�����੾������ ��ҵ�ͧ�������������Ͱҹ�����Ũ�ԧ���¢��
-- �͹�����Ź�觾� ��������¹ store ��鹹������¡Ѻ backend ���� database ��ԧ
+- ����� ����˹�� `Stock Receive` ��� `Stock Issue` ����¡Ѻ��鹢��������ǡѹ
+- �Ԩ�ó��¡ master data / product repository �͡�����੾������ ��ҵ�ͧ�������������Ͱҹ�����Ũ�ԧ���¢��
+- �͹�����Ź�觾� ��������¹ store ��鹹������¡Ѻ backend ���� database ��ԧ
 
 ### Decisions
 
-- �ѧ���� database ��ԧ�͹���
-- �� product store layer ���оҹ�����ҧ UI �Ѻ data model ��͹
+- �ѧ���� database ��ԧ�͹���
+- �� product store layer ���оҹ�����ҧ UI �Ѻ data model ��͹
 
 ## Session Update 2026-05-20 Stock Monitor Notes Drawer
 
@@ -1379,3 +1379,25 @@ Change log:
 
 Next tasks:
 - ถ้าต้องการ อาจปรับปุ่ม `บันทึกหมายเหตุ` ให้กว้างเต็มแถวต่อได้อีกนิด
+## Session Update 2026-05-24 Monitor Note Performer Dropdown
+
+Current status:
+- ช่องบันทึกหมายเหตุใน Stock Monitor เปลี่ยน `ผู้บันทึก` เป็น `ผู้ปฏิบัติ` แล้ว
+- `ผู้ปฏิบัติ` ใช้ dropdown รายชื่อ และตั้งค่า default เป็น user ที่ login อยู่
+- ระบบเก็บ `ผู้บันทึก` จาก user login อัตโนมัติและไม่แสดงในฟอร์ม
+- ตรวจ build ผ่านแล้วด้วย `npm run build`
+
+Decisions made:
+- แยกบทบาท `ผู้ปฏิบัติ` ออกจาก `ผู้บันทึก` เพื่อรองรับกรณีหัวหน้าเป็นคนกรอก แต่ลูกน้องเป็นคนลงมือทำจริง
+- ใช้ dropdown ในฟอร์มเพื่อเตรียมต่อกับระบบ user จริงในอนาคต
+- เก็บ `createdBy` ไว้ในข้อมูลหมายเหตุ แต่ไม่แสดงใน UI
+
+Change log:
+- เพิ่ม field `performedBy` ใน note data
+- เปลี่ยน input ผู้บันทึกเป็น select ผู้ปฏิบัติ
+- ส่ง `createdBy` จาก user ที่ login อยู่ตอนบันทึกหมายเหตุ
+- แสดงผู้ปฏิบัติใน history card แทนผู้บันทึก
+
+Next tasks:
+- ต่อระบบ user/role จริง เพื่อให้ dropdown ผู้ปฏิบัติดึงรายชื่อจากฐานข้อมูล
+- ถ้าระบบ login พร้อม ค่อยผูกชื่อแสดงผลกับ display name ของผู้ใช้จริง

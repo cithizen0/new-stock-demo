@@ -15,6 +15,7 @@ export const seedSkuNotes = [
     noteType: "warning",
     createdAt: "2026-05-18T09:15:00.000Z",
     createdBy: "สมชาย",
+    performedBy: "สมชาย",
     isActive: true,
   },
   {
@@ -24,6 +25,7 @@ export const seedSkuNotes = [
     noteType: "follow_up",
     createdAt: "2026-05-19T10:30:00.000Z",
     createdBy: "สมหญิง",
+    performedBy: "สมหญิง",
     isActive: true,
   },
   {
@@ -33,6 +35,7 @@ export const seedSkuNotes = [
     noteType: "info",
     createdAt: "2026-05-19T16:00:00.000Z",
     createdBy: "อรุณ",
+    performedBy: "อรุณ",
     isActive: false,
     resolvedAt: "2026-05-20T08:45:00.000Z",
   },
@@ -59,13 +62,17 @@ export function useSkuNotesStore(initialNotes = seedSkuNotes) {
     let nextNote = null;
 
     setNotes((current) => {
+      const createdBy = draftNote.createdBy?.trim() || "พนักงานหน้างาน";
+      const performedBy = draftNote.performedBy?.trim() || createdBy;
+
       nextNote = {
         id: getNextNoteId(current),
         noteText: draftNote.noteText.trim(),
         noteType: draftNote.noteType,
         sku: draftNote.sku,
         createdAt: new Date().toISOString(),
-        createdBy: draftNote.createdBy.trim() || "พนักงานหน้างาน",
+        createdBy,
+        performedBy,
         isActive: true,
       };
 
