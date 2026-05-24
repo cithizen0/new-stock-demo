@@ -43,8 +43,10 @@ export function createMasterItems(items, field, getValues) {
 }
 
 export function getProductAction(product) {
-  if (product.stockAction) {
-    return product.stockAction;
+  const normalizedAction = normalizeStockAction(product.stockAction);
+
+  if (normalizedAction) {
+    return normalizedAction;
   }
 
   if (product.status === "เลิกขาย") {
@@ -67,15 +69,35 @@ function createNextCode(items) {
 }
 
 function cleanFormValue(value) {
+  const cleanValue = String(value || "").trim();
+
   return [
     "ยังไม่ได้เลือก",
     "กรุณาเลือกหมวดหมู่",
     "เลือก Supplier",
     "เลือก supplier",
     "-",
-  ].includes(value)
+  ].includes(cleanValue)
     ? ""
-    : value;
+    : cleanValue;
+}
+
+function normalizeStockAction(value) {
+  const cleanValue = cleanFormValue(value);
+
+  if (!cleanValue) {
+    return "";
+  }
+
+  const aliasMap = {
+    "ตั้งสตอค": "ตั้งสต็อค",
+    "ตั้งสตอค sale": "ตั้งสต็อค sale",
+    "ปิดสตอค": "ปิดสต็อค",
+    "เปิดสตอค": "เปิดสต็อค",
+    "ยังไม่เปิดสตอค": "ยังไม่ได้เปิดสต็อค",
+  };
+
+  return aliasMap[cleanValue] || cleanValue;
 }
 
 function prepareProductForSave(product) {
@@ -89,7 +111,7 @@ function prepareProductForSave(product) {
     status: cleanFormValue(productData.status),
     tax: cleanFormValue(productData.tax),
     expiryDate: cleanFormValue(productData.expiryDate),
-    stockAction: cleanFormValue(productData.stockAction),
+    stockAction: normalizeStockAction(productData.stockAction),
     supplier: suppliers[0] || "",
     suppliers,
     tags: tagsText

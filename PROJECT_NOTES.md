@@ -1597,3 +1597,85 @@ Change log:
 Next tasks:
 - ถ้าต้องการ อาจลดความสูงของ modal อีกเล็กน้อยหลังดูภาพจริง
 - ถ้าต้องการ อาจปรับระยะห่างหัวฟอร์มกับกริดให้แน่นขึ้นอีกนิด
+## Session Update 2026-05-24 Product Form Supplier Span Tuning
+
+Current status:
+- บล็อก `Supplier` ในฟอร์มสินค้าใช้ทั้งกริดย่อย 2 คอลัมน์ภายใน และขยายพื้นที่ในกริดหลักมากขึ้นแล้ว
+- ช่องถัดไปอย่าง `ต้นทุน` และ `ภาษี` ควรถูกดันลงแถวใหม่เพื่อลดความเบียด
+- ยังไม่ได้เปลี่ยน logic การบันทึกสินค้า
+
+Decisions made:
+- ให้ `Supplier` เป็นกลุ่มข้อมูลที่เด่นขึ้นและไม่ชนกับช่องข้างเคียง
+- ให้ส่วนที่เหลือไหลลงแถวใหม่อัตโนมัติ เพื่อรักษาความอ่านง่าย
+
+Change log:
+- เพิ่ม class สำหรับขยายกริดของ `Supplier` ใน `ProductForm`
+- ปรับให้ `Supplier` กินพื้นที่มากกว่าเดิมใน layout หลัก
+
+Next tasks:
+- ถ้าต้องการ อาจเพิ่มระยะห่างแนวตั้งของ `Supplier` อีกนิดหลังดูหน้าจอจริง
+- ถ้าต้องการ อาจทบทวนความกว้าง modal ทั้งหมดเพื่อให้ฟอร์มดูสมดุลขึ้น
+## Session Update 2026-05-24 Product Form Action Normalize
+
+Current status:
+- ฟอร์มแก้ไขสินค้าในหน้าฐานข้อมูลจะ normalize ค่า `stockAction` ที่เป็น placeholder เช่น `ยังไม่ได้เลือก` แล้ว fallback ไปใช้ action จริงจากสินค้า
+- ตั้งใจแก้ให้ค่า `Action` ใน modal แสดงตรงกับข้อมูลของ SKU มากขึ้น
+
+Decisions made:
+- ถ้าค่า `stockAction` เก่าเป็น placeholder ให้ถือว่าเป็นค่าว่าง ไม่ใช่ค่าจริง
+- ใช้ค่า action ที่คำนวณจาก SKU เป็นตัวสำรองเมื่อข้อมูลเดิมไม่สมบูรณ์
+
+Change log:
+- เพิ่ม helper normalize action ใน `ProductDatabasePage`
+- ปรับ `openEditForm` ให้เลือก action ที่ถูกต้องก่อนเปิด modal
+
+Next tasks:
+- ถ้ายังมี SKU เฉพาะรายการที่ค่า action แปลกจากเดิม อาจต้องไล่ normalize ข้อมูลเก่ารอบใหญ่เพิ่ม
+## Session Update 2026-05-24 Product Action Normalize Alias
+
+Current status:
+- แก้ชั้นข้อมูลกลางให้ normalize ค่า `stockAction` alias ที่สะกดไม่ตรง เช่น `ตั้งสตอค` และ `ปิดสตอค` ไปเป็นค่ามาตรฐานแล้ว
+- หน้าแก้ไขสินค้าและ badge แสดง action ควรอ่านค่าเดียวกันจาก helper กลาง
+- ยังไม่ได้แก้ข้อมูลต้นฉบับในไฟล์ seed ให้ครบทุกตัว
+
+Decisions made:
+- ให้ alias ของ action ถูกแปลงเป็นค่ามาตรฐานก่อนแสดงผลและก่อนบันทึก
+- ใช้ helper กลางใน `productStore` แทนการแก้เฉพาะหน้า form เพื่อไม่ให้ค่าแตกต่างกันระหว่างตารางกับ modal
+
+Change log:
+- เพิ่ม normalization สำหรับ `stockAction` ใน `productStore`
+- ปรับ `openEditForm` ให้ใช้ action ที่ normalize แล้วจาก helper กลาง
+
+Next tasks:
+- ถ้าต้องการ อาจค่อยไล่ normalize seed data ต้นฉบับให้สะอาดทั้งหมดในรอบถัดไป
+## Session Update 2026-05-24 Product Action Normalize Sale Alias
+
+Current status:
+- เพิ่ม alias สำหรับ `ตั้งสตอค sale` ให้ normalize ไปเป็น `ตั้งสต็อค sale` แล้ว
+- ปรับให้ค่าที่เปิดใน modal ตรงกับ option ของฟอร์มสินค้าได้มากขึ้น
+
+Decisions made:
+- ใช้ alias normalization ต่อเนื่องจากรอบก่อน เพื่อครอบคลุมค่าที่สะกดต่างกันใน data เก่า
+- ให้ค่าที่แสดงใน select และค่าที่แสดงใน badge ไปทางเดียวกัน
+
+Change log:
+- เพิ่ม alias `ตั้งสตอค sale -> ตั้งสต็อค sale` ใน helper กลาง
+
+Next tasks:
+- ถ้ายังพบค่า action ที่สะกดแปลกอีก อาจต้องเพิ่ม alias เพิ่มเติมหรือ clean seed data ต้นฉบับ
+## Session Update 2026-05-24 Product Form Action Fallback
+
+Current status:
+- `ProductForm` จะ fallback ไปใช้ action ที่คำนวณจากสินค้าเอง ถ้าค่า `stockAction` ที่ส่งเข้ามาไม่ตรงกับ option
+- เพิ่มชั้นป้องกันเพิ่มจาก alias normalization ก่อนหน้า
+
+Decisions made:
+- ให้ฟอร์มแก้ไขสินค้าแสดงค่า action ที่ถูกต้องแม้ข้อมูลเก่ามีค่าแปลกหรือไม่ตรงกับ option
+- ใช้ helper กลางร่วมกับ fallback ใน component เพื่อกันปัญหา placeholder ค้าง
+
+Change log:
+- import `getProductAction` เข้า `ProductForm`
+- ใช้ `resolvedStockAction` เป็นค่า controlled ของ select
+
+Next tasks:
+- ถ้ายังเจอ SKU ที่แสดงผิดอีก อาจต้องเช็กค่าจริงใน seed data ของรายการนั้นเป็นรายตัว

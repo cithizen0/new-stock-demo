@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { memo, useEffect, useMemo, useState } from "react";
+import { getProductAction } from "../data/productStore";
 
 function normalizeSupplierList(value) {
   const items = Array.isArray(value)
@@ -47,6 +48,10 @@ function ProductFormView({
   const supplierOptions = useMemo(() => {
     return ["", ...Array.from(new Set([...activeSuppliers, ...supplierSelections].filter(Boolean)))];
   }, [activeSuppliers, supplierSelections]);
+
+  const resolvedStockAction = useMemo(() => {
+    return actionOptions.includes(formProduct.stockAction) ? formProduct.stockAction : getProductAction(formProduct);
+  }, [actionOptions, formProduct]);
 
   function updateSupplierSelections(nextSelections) {
     const cleanSelections = Array.from(new Set(nextSelections.map((item) => item.trim()).filter(Boolean)));
@@ -163,7 +168,7 @@ function ProductFormView({
                 onChange={(event) => onUpdateValue("reorderPoint", event.target.value)}
               />
             </label>
-            <label>
+            <label className="supplier-field">
               Supplier
               <div className="supplier-picker">
                 {supplierSelections.map((selection, index) => (
@@ -250,7 +255,7 @@ function ProductFormView({
             </label>
             <label>
               Action
-              <select value={formProduct.stockAction} onChange={(event) => onUpdateValue("stockAction", event.target.value)}>
+              <select value={resolvedStockAction} onChange={(event) => onUpdateValue("stockAction", event.target.value)}>
                 <option value="">{actionPlaceholder}</option>
                 {actionOptions.map((action) => (
                   <option key={action} value={action}>

@@ -212,7 +212,7 @@ export function ProductDatabasePage({ productStore }) {
       tax: product.tax || "",
       expiryDate: product.expiryDate || "",
       supplier: product.supplier || "",
-      stockAction: product.stockAction || getProductAction(product),
+      stockAction: getProductAction(product),
       tagsText: (product.tags || []).join(", "),
       suppliersText: supplierListToText(product.suppliers ?? product.supplier),
     });
