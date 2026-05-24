@@ -1578,3 +1578,22 @@ Change log:
 Next tasks:
 - ถ้าต้องการ อาจเพิ่มเตือนเมื่อมีข้อมูลแก้ค้างไว้แล้วปิดฟอร์ม
 - ถ้าต้องการ อาจทำ `ProductMasterForm` ให้ใช้ modal pattern เดียวกันในรอบถัดไป
+## Session Update 2026-05-24 Product Form Density Tuning
+
+Current status:
+- ปรับความหนาตัวอักษรในช่องกรอกของ `ProductForm` ให้เป็น `font-weight: 400` แล้ว
+- จัดบล็อก `Supplier` ให้แสดงเป็นกริด 2 คอลัมน์ภายใน modal
+- ยังไม่ได้เปลี่ยน logic การบันทึกข้อมูลสินค้า
+
+Decisions made:
+- ให้ label ยังเด่นอยู่ แต่ค่าที่กรอกใน input/select/textarea ต้องอ่านสบายตากว่าเดิม
+- ให้ `Supplier` ใช้ layout 2 คอลัมน์เพื่อไม่กินพื้นที่แนวตั้งมากเกินไป
+
+Change log:
+- ปรับ typography ของช่องกรอกใน modal ฟอร์มสินค้า
+- เปลี่ยน `.supplier-picker` เป็น grid 2 คอลัมน์
+- ให้ปุ่ม `+ เพิ่ม supplier` span เต็มบรรทัดด้านล่าง
+
+Next tasks:
+- ถ้าต้องการ อาจลดความสูงของ modal อีกเล็กน้อยหลังดูภาพจริง
+- ถ้าต้องการ อาจปรับระยะห่างหัวฟอร์มกับกริดให้แน่นขึ้นอีกนิด

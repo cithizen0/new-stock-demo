@@ -600,6 +600,7 @@ td span {
 .master-form select,
 .master-form textarea {
   background: #ffffff;
+  font-weight: 400;
   min-width: 0;
 }
 
@@ -612,6 +613,8 @@ td span {
 .supplier-picker {
   display: grid;
   gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
 }
 
 .supplier-row {
@@ -622,6 +625,11 @@ td span {
 
 .supplier-row select {
   flex: 1 1 auto;
+  min-width: 0;
+}
+
+.supplier-picker .supplier-row-add {
+  grid-column: 1 / -1;
 }
 
 .supplier-row-remove {
